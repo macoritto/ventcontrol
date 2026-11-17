@@ -1141,7 +1141,7 @@ void compararvendedor(Integer valor){
 }  
 
 private void autonumerar(){
-            String sql="SELECT coalesce (max(codventa+1),1) as newid from venta";
+            String sql="SELECT coalesce (max(codventa+1),1) as newid from public.venta";
             conectar cc = new conectar();
             Connection cn = cc.conexion(); 
         try {
@@ -2835,7 +2835,7 @@ void btnagregar(){
                         conectar cc = new conectar();
                         Connection cn = cc.conexion();
                         ConexionBD cbd = new ConexionBD();           
-                        JasperReport jr = (JasperReport) JRLoader.loadObject(getClass().getResource("/reports/ticket2.jasper"));
+                        JasperReport jr = Impresion.reporte("ticket2");
                         rutaimagen = "/reports/gomez.jpg";
                         //JasperReport jr =  JasperCompileManager.compileReport(archivo);      
                         Map<String, Object> parametros = new HashMap<String, Object>();        
@@ -2855,7 +2855,7 @@ void btnagregar(){
                         try {
                             ConexionBD cbd = new ConexionBD();           
                             //String archivo ="C:\\Users\\USER\\Documents\\ventcontrol.1\\src\\reports\\factucredito.jrxml";
-                            JasperReport jr = (JasperReport) JRLoader.loadObject(getClass().getResource("/reports/ticket2.jasper"));
+                            JasperReport jr = Impresion.reporte("ticket2");
                             rutaimagen = "/reports/gomez.jpg";
                             //JasperReport jr =  JasperCompileManager.compileReport(archivo);      
                             Map<String, Object> parametros = new HashMap<String, Object>();        
@@ -3436,7 +3436,7 @@ void btnagregar(){
                         conectar cc = new conectar();
                         Connection cn = cc.conexion();
                         ConexionBD cbd = new ConexionBD();           
-                        JasperReport jr = (JasperReport) JRLoader.loadObject(getClass().getResource("/reports/ticket2.jasper"));
+                        JasperReport jr = Impresion.reporte("ticket2");
                         rutaimagen = "/reports/gomez.jpg";
                         //JasperReport jr =  JasperCompileManager.compileReport(archivo);      
                         Map<String, Object> parametros = new HashMap<String, Object>();        
@@ -3456,7 +3456,7 @@ void btnagregar(){
                         try {
                             ConexionBD cbd = new ConexionBD();           
                             //String archivo ="C:\\Users\\USER\\Documents\\ventcontrol.1\\src\\reports\\factucredito.jrxml";
-                            JasperReport jr = (JasperReport) JRLoader.loadObject(getClass().getResource("/reports/ticket.jasper"));
+                            JasperReport jr = Impresion.reporte("ticket");
                             //JasperReport jr =  JasperCompileManager.compileReport(archivo);      
                             Map<String, Object> parametros = new HashMap<String, Object>();        
                                 parametros.put("vCodventa", aux2);

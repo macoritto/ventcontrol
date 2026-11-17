@@ -293,7 +293,7 @@ final class BalanceGeneralPdf {
         espacio(doc, 10);
 
         // mercadería
-        seccion(doc, fu, "MERCADERÍA", d.conStock + " productos con stock de " + d.productos + " · " + cant(d.unidades) + " unidades · " + d.sinStock + " sin stock · " + d.stockBajo + " con stock bajo (hasta " + (int) BalanceGeneralDatos.STOCK_BAJO + ")");
+        seccion(doc, fu, "MERCADERÍA", d.conStock + " productos con stock de " + d.productos + " · " + cant(d.unidades) + " unidades · " + d.sinStock + " sin stock · " + d.stockBajo + " con stock bajo (hasta " + (int) BalanceGeneralDatos.umbralStock() + ")");
         grupos(doc, fu, "TIPO", d.porTipo, d.mercCosto, 15);
         espacio(doc, 6);
         grupos(doc, fu, "MARCA", d.porMarca, d.mercCosto, 15);

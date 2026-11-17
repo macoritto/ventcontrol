@@ -51,7 +51,7 @@ import javax.swing.table.DefaultTableModel;
         btnventas.setEnabled(false);
     }
     private void autonumerar(){
-            String sql="SELECT coalesce (max(idpago+1),1) as newid from pago";
+            String sql="SELECT coalesce (max(idpago+1),1) as newid from public.pago";
             conectar cc = new conectar();
             Connection cn = cc.conexion(); 
         try

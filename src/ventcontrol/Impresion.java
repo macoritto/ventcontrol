@@ -80,7 +80,19 @@ final class Impresion {
      * Carga un reporte de /reports: compila el .jrxml incluido en la aplicación y, si no está, usa el .jasper ya compilado.
      * Evita las rutas fijas a carpetas de una computadora.
      */
-    static JasperReport reporte(String nombre) throws JRException {
+    static synchronized JasperReport reporte(String nombre) throws JRException {
+        JasperReport hecho = REPORTES.get(nombre);
+        if (hecho == null) {
+            hecho = cargarReporte(nombre);
+            REPORTES.put(nombre, hecho);
+        }
+        return hecho;
+    }
+
+    /** Reportes ya compilados (compilar un .jrxml tarda; los datos de la empresa se leen al llenar el reporte, no al compilarlo). */
+    private static final java.util.Map<String, JasperReport> REPORTES = new java.util.HashMap<String, JasperReport>();
+
+    private static JasperReport cargarReporte(String nombre) throws JRException {
         InputStream xml = Impresion.class.getResourceAsStream("/reports/" + nombre + ".jrxml");
         if (xml != null) {
             try {

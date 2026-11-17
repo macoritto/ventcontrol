@@ -394,7 +394,7 @@ final class CuotasDb {
         try {
             cn.setAutoCommit(false);
             String f = new java.text.SimpleDateFormat("yyyy-MM-dd").format(fecha);
-            PreparedStatement ps = cn.prepareStatement("SELECT COALESCE(max(CASE WHEN idpago::text ~ '^[0-9]+$' THEN idpago::text::bigint END) + 1, 1) FROM pago");
+            PreparedStatement ps = cn.prepareStatement("SELECT COALESCE(max(CASE WHEN idpago::text ~ '^[0-9]+$' THEN idpago::text::bigint END) + 1, 1) FROM public.pago");
             ResultSet rs = ps.executeQuery();
             rs.next();
             long idPago = rs.getLong(1);

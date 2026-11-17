@@ -442,7 +442,7 @@ void cargarproducto(String valor){
         if(valor.equals("")){
             tablaproaux.removeAll();
         }else{
-            sql="SELECT * FROM producto where codprodu='"+valor+"' ORDER BY codprodu";
+            sql="SELECT * FROM producto where coalesce(activo,true) and codprodu='"+valor+"' ORDER BY codprodu";
             System.out.print("entra en el segundo");
             model = new DefaultTableModel (null, titulos){
                 public boolean isCellEditable(int rowIndex,int columnIndex){return false;}
@@ -495,7 +495,7 @@ void cargardescrip(String valor){
         String sql, sql1, sql2;
         if(valor.equals("")){
             tablaproaux.removeAll();
-            sql="SELECT * FROM producto where codprodu='9999999'";
+            sql="SELECT * FROM producto where coalesce(activo,true) and codprodu='9999999'";
             System.out.print("entra en el simple");
                     try{
                         conectar cc = new conectar();
@@ -533,7 +533,7 @@ void cargardescrip(String valor){
                                 JOptionPane.showMessageDialog(null, "");
                 }                                
         }else{
-            sql="SELECT * FROM producto where UPPER(nomprodu) LIKE UPPER('%"+valor+"%') ORDER BY codprodu";
+            sql="SELECT * FROM producto where coalesce(activo,true) and UPPER(nomprodu) LIKE UPPER('%"+valor+"%') ORDER BY codprodu";
             System.out.print("entra en el segundo");
             model = new DefaultTableModel (null, titulos){
                 public boolean isCellEditable(int rowIndex,int columnIndex){return false;}
@@ -694,7 +694,7 @@ void abrirproducto(){
                     Connection cn = cc.conexion();
                     //cod =tablaproaux.getValueAt(FilaSelec, 0).toString();  
                     try{
-                        String sqlaux="SELECT * FROM producto where codprodu='"+p.codid+"'";
+                        String sqlaux="SELECT * FROM producto where coalesce(activo,true) and codprodu='"+p.codid+"'";
                         Statement st1 = cn.createStatement();
                         ResultSet rs = st1.executeQuery(sqlaux);                                                        
                         while(rs.next()){
@@ -870,7 +870,7 @@ void btnagregar(){
                     Connection cn = cc.conexion();
                     Double iva=0.0, ivaaux=0.0, tipiva=0.0, tiva=0.0, parteEntera;
                     try{
-                        String sqlaux="SELECT * FROM producto where codprodu='"+cod+"'";
+                        String sqlaux="SELECT * FROM producto where coalesce(activo,true) and codprodu='"+cod+"'";
                         Statement st1 = cn.createStatement();
                         ResultSet rs = st1.executeQuery(sqlaux);                                                        
                         while(rs.next()){
@@ -974,7 +974,7 @@ void btnagregar(){
                     Connection cn = cc.conexion();
                     Double iva=0.0, ivaaux=0.0, tipiva=0.0, tiva=0.0, parteEntera;
                     try{
-                        String sqlaux="SELECT * FROM producto where codprodu='"+cod+"'";
+                        String sqlaux="SELECT * FROM producto where coalesce(activo,true) and codprodu='"+cod+"'";
                         Statement st1 = cn.createStatement();
                         ResultSet rs = st1.executeQuery(sqlaux);                                                        
                         while(rs.next()){
@@ -1065,7 +1065,7 @@ void btnagregar(){
                                 Connection cn = cc.conexion();
                                 Double iva=0.0, ivaaux=0.0, tipiva=0.0, tiva=0.0, parteEntera;
                                 try{
-                                    String sqlaux="SELECT * FROM producto where codprodu='"+cod+"'";
+                                    String sqlaux="SELECT * FROM producto where coalesce(activo,true) and codprodu='"+cod+"'";
                                     Statement st1 = cn.createStatement();
                                     ResultSet rs = st1.executeQuery(sqlaux);                                                        
                                     while(rs.next()){
@@ -1155,7 +1155,7 @@ void btnagregar(){
                                 Connection cn = cc.conexion();
                                 Double iva=0.0, ivaaux=0.0, tipiva=0.0, tiva=0.0, parteEntera;
                                 try{
-                                    String sqlaux="SELECT * FROM producto where codprodu='"+cod+"'";
+                                    String sqlaux="SELECT * FROM producto where coalesce(activo,true) and codprodu='"+cod+"'";
                                     Statement st1 = cn.createStatement();
                                     ResultSet rs = st1.executeQuery(sqlaux);                                                        
                                     while(rs.next()){
@@ -1996,7 +1996,7 @@ String idprodu;
                                 Connection cn = cc.conexion();
                                 cod =tablaproaux.getValueAt(FilaSelec, 0).toString();  
                                 try{
-                                    String sqlaux="SELECT * FROM producto where codprodu='"+cod+"'";
+                                    String sqlaux="SELECT * FROM producto where coalesce(activo,true) and codprodu='"+cod+"'";
                                     Statement st1 = cn.createStatement();
                                     ResultSet rs = st1.executeQuery(sqlaux);                                                        
                                     while(rs.next()){
@@ -2241,7 +2241,7 @@ String idprodu;
                                 Connection cn = cc.conexion();
                                 cod =tablaproaux.getValueAt(FilaSelec, 0).toString();  
                                 try{
-                                    String sqlaux="SELECT * FROM producto where codprodu='"+cod+"'";
+                                    String sqlaux="SELECT * FROM producto where coalesce(activo,true) and codprodu='"+cod+"'";
                                     Statement st1 = cn.createStatement();
                                     ResultSet rs = st1.executeQuery(sqlaux);                                                        
                                     while(rs.next()){
@@ -2486,7 +2486,7 @@ String idprodu;
         ConexionBD cbd = new ConexionBD();           
 //        String archivo ="C:\\Users\\USER\\Documents\\ventcontrol.1\\src\\reports\\presupuesto.jrxml";
 //        JasperReport jr =  JasperCompileManager.compileReport(archivo);      
-        JasperReport jr = (JasperReport) JRLoader.loadObject(getClass().getResource("/reports/ticketpresu.jasper"));
+        JasperReport jr = Impresion.reporte("ticketpresu");
         Map<String, Object> parametros = new HashMap<String, Object>();        
         parametros.put("vCodventa", aux2);
         JasperPrint jp = JasperFillManager.fillReport(jr, parametros, cbd.getConexion());
@@ -2509,7 +2509,7 @@ String idprodu;
         //preuni = tablaprodu.getValueAt(FilaSelec, 4).toString();  
         descrippro.setText(descrip);
         //stock.setText(tablaprodu.getValueAt(FilaSelec, 3).toString());
-        String sqlaux="SELECT * FROM producto where codprodu='"+cod+"'";    
+        String sqlaux="SELECT * FROM producto where coalesce(activo,true) and codprodu='"+cod+"'";    
         conectar cc = new conectar();
         Connection cn = cc.conexion();
         Double tiva=0.0;
@@ -2587,7 +2587,7 @@ String idprodu;
         int FilaSelec = tablaprodu.getSelectedRow();
 //        String idaux = tablacliente.getValueAt(FilaSelec, 0).toString();
 //        Integer id = Integer.parseInt(idaux);
-        String sqlaux="SELECT * FROM producto where codprodu='"+tablaprodu.getValueAt(FilaSelec, 2).toString()+"'";    
+        String sqlaux="SELECT * FROM producto where coalesce(activo,true) and codprodu='"+tablaprodu.getValueAt(FilaSelec, 2).toString()+"'";    
         conectar cc = new conectar();
         Connection cn = cc.conexion();
         Double tiva=0.0;
@@ -2750,7 +2750,7 @@ String idprodu;
         ConexionBD cbd = new ConexionBD();           
 //        String archivo ="C:\\Users\\USER\\Documents\\ventcontrol.1\\src\\reports\\presupuesto.jrxml";
 //        JasperReport jr =  JasperCompileManager.compileReport(archivo);      
-        JasperReport jr = (JasperReport) JRLoader.loadObject(getClass().getResource("/reports/ticketpresu.jasper"));
+        JasperReport jr = Impresion.reporte("ticketpresu");
         Map<String, Object> parametros = new HashMap<String, Object>();        
         parametros.put("vCodventa", aux2);
         JasperPrint jp = JasperFillManager.fillReport(jr, parametros, cbd.getConexion());
@@ -2797,7 +2797,7 @@ String idprodu;
                     Connection cn = cc.conexion();
                     //cod =tablaproaux.getValueAt(FilaSelec, 0).toString();  
                     try{
-                        String sqlaux="SELECT * FROM producto where codprodu='"+p.codid+"'";
+                        String sqlaux="SELECT * FROM producto where coalesce(activo,true) and codprodu='"+p.codid+"'";
                         Statement st1 = cn.createStatement();
                         ResultSet rs = st1.executeQuery(sqlaux);                                                        
                         while(rs.next()){

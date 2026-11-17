@@ -93,34 +93,34 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codpresu}]]></textFieldExpression>
 			</textField>
-			<staticText>
+			<textField isBlankWhenNull="true">
 				<reportElement x="2" y="3" width="83" height="20" uuid="bf7cd79d-9ae4-4547-9070-5971aeedb941"/>
 				<textElement>
 					<font size="5" isBold="true" isItalic="true" isUnderline="false"/>
 				</textElement>
-				<text><![CDATA[PRESUPUESTO FARMACIA LUCIA]]></text>
-			</staticText>
-			<staticText>
+				<textFieldExpression><![CDATA["PRESUPUESTO " + ventcontrol.Parametros.empresaNombre()]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="2" y="42" width="95" height="15" uuid="69d100f2-fff9-4510-ae0b-c870bb2c4ee8"/>
 				<textElement>
 					<font size="5" isBold="true" isItalic="false" isUnderline="false"/>
 				</textElement>
-				<text><![CDATA[CNEL. OVIEDO - PY]]></text>
-			</staticText>
-			<staticText>
+				<textFieldExpression><![CDATA[ventcontrol.Parametros.empresaCiudad()]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="2" y="22" width="109" height="11" uuid="cb88bef0-53ac-467d-b170-d329b39548ee"/>
 				<textElement>
 					<font size="5" isBold="true" isItalic="true" isUnderline="false"/>
 				</textElement>
-				<text><![CDATA[AQUIDABAN C/ HERNANDARIAS N 1247]]></text>
-			</staticText>
-			<staticText>
+				<textFieldExpression><![CDATA[ventcontrol.Parametros.empresaDireccion()]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="2" y="36" width="108" height="16" uuid="2acac595-9dde-49e0-8fdb-bd79dce50542"/>
 				<textElement>
 					<font size="5" isBold="true" isItalic="false" isUnderline="false"/>
 				</textElement>
-				<text><![CDATA[TELEF.: 0972 - 828 163 / 0521 20 21 00]]></text>
-			</staticText>
+				<textFieldExpression><![CDATA[ventcontrol.Parametros.lineaTelefono()]]></textFieldExpression>
+			</textField>
 		</band>
 	</title>
 	<pageHeader>

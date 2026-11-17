@@ -90,6 +90,12 @@ public class menu extends javax.swing.JFrame {
         abrircaja();
         agregarMenuCuentasPorPagar();
         agregarMenuEstadoGeneral();
+        agregarMenuParametros();
+        agregarMenuPromociones();
+        agregarMenuSucursales();
+        agregarAlertas();
+        EstiloMenu.separarItems(menusys);
+        refrescarEmpresa();
         aplicarPermisos();
          //Date dia = new Date();
         //horas.setText(dia.toString());
@@ -990,93 +996,9 @@ public class menu extends javax.swing.JFrame {
     private static final java.awt.Color MB_MUTED = new java.awt.Color(130, 138, 150);
     private static final java.awt.Color MB_SELECT = new java.awt.Color(0, 102, 153);
 
-    /** UI plana para los menús (JMenu) de la barra y de los submenús. */
-    private static class FlatMenuUI extends javax.swing.plaf.basic.BasicMenuUI {
-        protected void installDefaults() {
-            super.installDefaults();
-            selectionBackground = MB_SELECT;
-            selectionForeground = java.awt.Color.WHITE;
-            acceleratorForeground = MB_MUTED;
-            acceleratorSelectionForeground = new java.awt.Color(210, 232, 242);
-            disabledForeground = MB_MUTED;
-        }
-    }
-
-    /** UI plana para los ítems (JMenuItem) de los menús desplegables. */
-    private static class FlatMenuItemUI extends javax.swing.plaf.basic.BasicMenuItemUI {
-        protected void installDefaults() {
-            super.installDefaults();
-            selectionBackground = MB_SELECT;
-            selectionForeground = java.awt.Color.WHITE;
-            acceleratorForeground = MB_MUTED;
-            acceleratorSelectionForeground = new java.awt.Color(210, 232, 242);
-            disabledForeground = MB_MUTED;
-        }
-    }
-
-    /**
-     * Reemplaza el aspecto "viejo" de Nimbus (degradé, íconos de colores, texto en negrita)
-     * por una barra plana: fondo blanco, línea inferior fina, tipografía Segoe UI normal,
-     * resaltado azul al pasar el mouse y desplegables con borde fino. Se aplica de forma
-     * recursiva a todos los menús y submenús de menusys.
-     */
+    /** Aspecto moderno de la barra de menú y sus desplegables (ver {@link EstiloMenu}). */
     private void estilizarMenuBar() {
-        menusys.setUI(new javax.swing.plaf.basic.BasicMenuBarUI());
-        menusys.setOpaque(true);
-        menusys.setBackground(MB_BG);
-        menusys.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, MB_LINE));
-        menusys.setPreferredSize(new java.awt.Dimension(232, 36));
-        for (java.awt.Component c : menusys.getComponents()) {
-            if (c instanceof javax.swing.JMenu) {
-                estilizarMenu((javax.swing.JMenu) c, true);
-            }
-        }
-    }
-
-    private void estilizarMenu(javax.swing.JMenu m, boolean superior) {
-        m.setUI(new FlatMenuUI());
-        m.setIcon(null);
-        if (m.getText() != null) {
-            m.setText(m.getText().trim());
-        }
-        m.setOpaque(true);
-        m.setBackground(MB_BG);
-        m.setForeground(MB_TEXT);
-        m.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, superior ? 14 : 13));
-        m.setBorder(javax.swing.BorderFactory.createEmptyBorder(
-                superior ? 8 : 7, superior ? 14 : 12, superior ? 8 : 7, superior ? 14 : 12));
-        m.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-
-        javax.swing.JPopupMenu popup = m.getPopupMenu();
-        popup.setUI(new javax.swing.plaf.basic.BasicPopupMenuUI());
-        popup.setOpaque(true);
-        popup.setBackground(MB_BG);
-        popup.setBorder(javax.swing.BorderFactory.createCompoundBorder(
-                javax.swing.BorderFactory.createLineBorder(MB_LINE),
-                javax.swing.BorderFactory.createEmptyBorder(4, 0, 4, 0)));
-
-        for (java.awt.Component c : m.getMenuComponents()) {
-            if (c instanceof javax.swing.JMenu) {
-                estilizarMenu((javax.swing.JMenu) c, false);
-            } else if (c instanceof javax.swing.JMenuItem) {
-                javax.swing.JMenuItem it = (javax.swing.JMenuItem) c;
-                it.setUI(new FlatMenuItemUI());
-                it.setIcon(null);
-                if (it.getText() != null) {
-                    it.setText(it.getText().trim());
-                }
-                it.setOpaque(true);
-                it.setBackground(MB_BG);
-                it.setForeground(MB_TEXT);
-                it.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 13));
-                it.setBorder(javax.swing.BorderFactory.createEmptyBorder(7, 14, 7, 14));
-                it.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-            } else if (c instanceof javax.swing.JSeparator) {
-                ((javax.swing.JSeparator) c).setUI(new javax.swing.plaf.basic.BasicPopupMenuSeparatorUI());
-                c.setForeground(MB_LINE);
-                c.setBackground(MB_BG);
-            }
-        }
+        EstiloMenu.aplicar(menusys);
     }
 
     private static final int LOGO_SIZE = 96;
@@ -1136,12 +1058,127 @@ public class menu extends javax.swing.JFrame {
         String nombreRol = Sesion.rolNombre();
         usu.setText(nombreRol.length() > 0 ? nombreRol : ("0".equals(rol) ? "Administrador" : "Usuario"));
         userCard.setInicial(n);
-        saludoSub.setText("Bienvenido, " + n);
+        saludoSub.setText("Bienvenido, " + n + textoSucursal());
+    }
+
+    private static String escapar(String t) {
+        return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+    }
+
+    /** "  ·  Sucursal: X" cuando se manejan varias sucursales; "" si no. */
+    private String textoSucursal() {
+        if (!Sucursales.maneja()) {
+            return "";
+        }
+        return "  \u00b7  Sucursal: " + Sucursales.nombreActual() + (Sucursales.consolidada() ? " (solo consulta)" : "");
+    }
+
+    /** Agrega al menú Sistema: cambiar de sucursal, transferencias y administración (solo si se manejan sucursales). */
+    private AlertasBell campana;
+
+    /** Campanita del encabezado, entradas del menú Sistema y revisión automática de alertas (stock, vencimientos, cobros y pagos). */
+    private void agregarAlertas() {
+        campana = new AlertasBell();
+        final Runnable refrescar = new Runnable() {
+            public void run() {
+                int[] n = Alertas.contar(Sesion.usuarioId());
+                campana.actualizar(n[0], n[1]);
+            }
+        };
+        campana.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                AlertasDialog.mostrar(menu.this, refrescar);
+            }
+        });
+        java.awt.Container raiz = getContentPane();
+        raiz.add(campana);
+        raiz.setComponentZOrder(campana, 0); // por encima del encabezado
+        javax.swing.JMenuItem ver = new javax.swing.JMenuItem("Alertas");
+        EstiloMenu.item(ver);
+        ver.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                AlertasDialog.mostrar(menu.this, refrescar);
+            }
+        });
+        javax.swing.JMenuItem cfg = new javax.swing.JMenuItem("Configurar alertas");
+        EstiloMenu.item(cfg);
+        cfg.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                AlertasConfig.mostrar(menu.this);
+                refrescar.run();
+            }
+        });
+        int pos = jMenu1.getPopupMenu().getComponentIndex(jMenuItem34);
+        pos = pos >= 0 ? pos + 1 : jMenu1.getItemCount();
+        jMenu1.insert(ver, Math.min(pos, jMenu1.getItemCount()));
+        if (Sesion.esAdmin() || Sesion.puede("alertas.configurar")) {
+            jMenu1.insert(cfg, Math.min(pos + 1, jMenu1.getItemCount()));
+        }
+        Alertas.iniciarProgramador(refrescar, new Runnable() {
+            public void run() {
+                refrescar.run();
+                if (isShowing()) {
+                    AlertasDialog.avisoInicial(menu.this, refrescar);
+                }
+            }
+        });
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowClosed(java.awt.event.WindowEvent evt) {
+                Alertas.detener();
+            }
+        });
+        refrescar.run();
+        relayoutDashboard();
+    }
+
+    private void agregarMenuSucursales() {
+        if (!Sucursales.maneja()) {
+            return;
+        }
+        javax.swing.JMenuItem cambiar = new javax.swing.JMenuItem("Cambiar de sucursal");
+        EstiloMenu.item(cambiar);
+        cambiar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                if (SucursalSelector.elegir(menu.this, Sesion.usuarioId(), false)) {
+                    saludoSub.setText("Bienvenido, " + Sesion.usuarioNombre() + textoSucursal());
+                    refrescarEmpresa();
+                    panelEstadisticas.recargar();
+                    Alertas.revisarYa();
+                    JOptionPane.showMessageDialog(menu.this, "Ahora trabaja en: " + Sucursales.nombreActual()
+                            + "\n\nLas ventanas que ya tenía abiertas siguen mostrando la sucursal anterior: ciérrelas y ábralas de nuevo.",
+                            "Sucursal", JOptionPane.INFORMATION_MESSAGE);
+                }
+            }
+        });
+        javax.swing.JMenuItem transf = new javax.swing.JMenuItem("Transferencias entre sucursales");
+        EstiloMenu.item(transf);
+        transf.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                TransferenciasDialog.mostrar(menu.this, Sesion.usuarioId());
+            }
+        });
+        javax.swing.JMenuItem admin = new javax.swing.JMenuItem("Administrar sucursales");
+        EstiloMenu.item(admin);
+        admin.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                SucursalesAdmin.mostrar(menu.this);
+            }
+        });
+        int pos = jMenu1.getPopupMenu().getComponentIndex(jMenuItem34);
+        pos = pos >= 0 ? pos + 2 : jMenu1.getItemCount();
+        jMenu1.insert(cambiar, Math.min(pos, jMenu1.getItemCount()));
+        jMenu1.insert(transf, Math.min(pos + 1, jMenu1.getItemCount()));
+        jMenu1.insert(admin, Math.min(pos + 2, jMenu1.getItemCount()));
     }
 
     /** Logo circular escalado con buena calidad (el PNG original es mucho más grande). */
     private javax.swing.ImageIcon crearLogoRedondo(int size) {
         java.awt.image.BufferedImage dst = new java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        java.awt.Image propio = Parametros.logo();
+        if (propio != null) {
+            // logo cargado en Parámetros del sistema: se recorta, se ajusta y se encaja en el círculo
+            return new javax.swing.ImageIcon(LogoMenu.circular(propio, size));
+        }
         try {
             java.awt.Image src = new javax.swing.ImageIcon(getClass().getResource("/images/macocar.png")).getImage();
             // Reducción en dos pasos (primero al doble de tamaño) para que quede nítido.
@@ -1241,6 +1278,11 @@ public class menu extends javax.swing.JFrame {
     /** Texto de cada ítem del menú (sin mayúsculas ni punto final) y el permiso que hace falta para verlo. */
     private static final String[][] PERMISOS_MENU = {
         {"impresoras", "sistema.impresoras"},
+        {"parámetros del sistema", "sistema.parametros"},
+        {"promociones y combos", "productos.promociones"},
+        {"transferencias entre sucursales", "sucursales.transferir"},
+        {"administrar sucursales", "sucursales.admin"},
+        {"informes de productos", "informes.productos"},
         {"registro de clientes", "clientes.ver"},
         {"registro de proveedores", "proveedores.ver"},
         {"registro de productos", "productos.ver"},
@@ -1300,6 +1342,9 @@ public class menu extends javax.swing.JFrame {
     private boolean itemPermitido(javax.swing.JMenuItem it) {
         String x = normalizarTexto(it.getText());
         if (x.equals("salir")) {
+            return true;
+        }
+        if (x.equals("cambiar de sucursal")) {
             return true;
         }
         if (x.equals("administrar usuarios")) {
@@ -1400,16 +1445,70 @@ public class menu extends javax.swing.JFrame {
         }
     }
 
+    /** Agrega al menú Sistema la pantalla de parámetros (datos de la empresa, logo, impuestos, timbrado). */
+    private void agregarMenuParametros() {
+        javax.swing.JMenuItem it = new javax.swing.JMenuItem("Parámetros del sistema");
+        EstiloMenu.item(it);
+        it.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                if (ParametrosDialog.mostrar(menu.this, Sesion.usuarioNombre())) {
+                    refrescarEmpresa();
+                }
+            }
+        });
+        int pos = jMenu1.getPopupMenu().getComponentIndex(jMenuItem34);
+        if (pos >= 0) {
+            jMenu1.insert(it, pos + 1);
+        } else {
+            jMenu1.add(it);
+        }
+    }
+
+    /** Agrega "Promociones y combos" (Registros) e "Informes de productos" (Informaciones). */
+    private void agregarMenuPromociones() {
+        javax.swing.JMenuItem promo = new javax.swing.JMenuItem("Promociones y combos");
+        EstiloMenu.item(promo);
+        promo.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                PromocionesAdmin.mostrar(menu.this, Sesion.usuarioNombre());
+            }
+        });
+        int pos = jMenu2.getPopupMenu().getComponentIndex(jMenuItem5);
+        if (pos >= 0) {
+            jMenu2.insert(promo, pos + 1);
+        } else {
+            jMenu2.add(promo);
+        }
+        javax.swing.JMenuItem inf = new javax.swing.JMenuItem("Informes de productos");
+        EstiloMenu.item(inf);
+        inf.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                InformesProductos.mostrar(menu.this, Sesion.usuarioNombre());
+            }
+        });
+        jMenu3.insert(inf, 0);
+    }
+
+    /** Muestra el nombre y el logo de la empresa (parámetros del sistema) en el título de la ventana, el encabezado y la barra lateral. */
+    private void refrescarEmpresa() {
+        String emp = Parametros.empresaNombre();
+        String suc = Sucursales.maneja() ? " [" + Sucursales.nombreActual() + "]" : "";
+        setTitle((emp.length() == 0 ? "Menú Principal" : "Menú Principal - " + emp) + suc);
+        String base = emp.length() == 0 ? "Panel principal" : emp;
+        if (Sucursales.maneja()) {
+            tituloPanel.setText("<html>" + escapar(base) + " <span style='font-size:14px;color:#0084be'>&nbsp;&middot;&nbsp;"
+                    + escapar(Sucursales.nombreActual()) + (Sucursales.consolidada() ? " (solo consulta)" : "") + "</span></html>");
+        } else {
+            tituloPanel.setText(base);
+        }
+        jLabel3.setIcon(crearLogoRedondo(LOGO_SIZE));
+        jLabel3.setToolTipText(emp.length() == 0 ? null : emp);
+    }
+
     /** Agrega al menú Balance el estado general de la empresa: patrimonio, activo, pasivo, mercadería y deudas. */
     private void agregarMenuEstadoGeneral() {
         javax.swing.JMenuItem it = new javax.swing.JMenuItem("Estado general de la empresa");
-        it.setUI(new FlatMenuItemUI());
-        it.setOpaque(true);
-        it.setBackground(MB_BG);
-        it.setForeground(MB_TEXT);
-        it.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 13));
-        it.setBorder(javax.swing.BorderFactory.createEmptyBorder(7, 14, 7, 14));
-        it.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        EstiloMenu.item(it);
         it.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 BalanceGeneral.mostrar(menu.this);
@@ -1422,13 +1521,7 @@ public class menu extends javax.swing.JFrame {
     private void agregarMenuCuentasPorPagar() {
         javax.swing.JMenuItem it = new javax.swing.JMenuItem("Cuentas por pagar (proveedores)");
         // mismo estilo plano que el resto de los ítems de la barra (sin ícono)
-        it.setUI(new FlatMenuItemUI());
-        it.setOpaque(true);
-        it.setBackground(MB_BG);
-        it.setForeground(MB_TEXT);
-        it.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 13));
-        it.setBorder(javax.swing.BorderFactory.createEmptyBorder(7, 14, 7, 14));
-        it.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        EstiloMenu.item(it);
         it.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 CuentasPorPagar.mostrar(menu.this, usuarioactu == null ? -1 : usuarioactu.intValue());
@@ -1517,13 +1610,16 @@ public class menu extends javax.swing.JFrame {
         // Encabezado del contenido.
         int headerH = 76;
         headerBar.setBounds(sidebarW, 0, Math.max(0, w - sidebarW), headerH);
-        tituloPanel.setBounds(sidebarW + 30, 14, 320, 30);
+        tituloPanel.setBounds(sidebarW + 30, 14, 560, 30);
         saludoSub.setBounds(sidebarW + 30, 46, 420, 20);
         int rightEdge = w - 30;
         horas.setBounds(rightEdge - 160, 14, 160, 28);
         fecha.setBounds(rightEdge - 200, 44, 200, 18);
 
         btnActualizar.setBounds(rightEdge - 200 - 16 - 104, 22, 104, 32);
+        if (campana != null) {
+            campana.setBounds(rightEdge - 200 - 16 - 104 - 10 - 44, 18, 44, 40);
+        }
 
         // Panel de estadísticas ocupa todo el contenido bajo el encabezado.
         panelEstadisticas.setBounds(sidebarW, headerH, Math.max(0, w - sidebarW), Math.max(0, h - headerH));
@@ -1760,7 +1856,7 @@ public class menu extends javax.swing.JFrame {
     private void jMenuItem16ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem16ActionPerformed
         try {
             ConexionBD cbd = new ConexionBD();
-            JasperReport jr = (JasperReport) JRLoader.loadObject(getClass().getResource("/reports/clientes.jasper"));
+            JasperReport jr = Impresion.reporte("clientes");
             JasperPrint jp = JasperFillManager.fillReport(jr, null, cbd.getConexion());
             JasperViewer viewer = new JasperViewer(jp, false);
             viewer.setTitle("Clientes.");
@@ -1780,7 +1876,7 @@ public class menu extends javax.swing.JFrame {
             ConexionBD cbd = new ConexionBD();
 //        String archivo ="C:\\Users\\USER\\Documents\\ventcontrol.1\\src\\reports\\proveedores.jasper";
 //        JasperReport jr = (JasperReport) JRLoader.loadObject(archivo);
-            JasperReport jr = (JasperReport) JRLoader.loadObject(getClass().getResource("/reports/proveedores.jasper"));
+            JasperReport jr = Impresion.reporte("proveedores");
             JasperPrint jp = JasperFillManager.fillReport(jr, null, cbd.getConexion());
             JasperViewer viewer = new JasperViewer(jp, false);
             viewer.setTitle("Proveedores.");
@@ -1796,7 +1892,7 @@ public class menu extends javax.swing.JFrame {
             ConexionBD cbd = new ConexionBD();
 //        String archivo ="C:\\Users\\USER\\Documents\\ventcontrol.1\\src\\reports\\vendedores.jasper";
 //        JasperReport jr = (JasperReport) JRLoader.loadObject(archivo);
-            JasperReport jr = (JasperReport) JRLoader.loadObject(getClass().getResource("/reports/vendedores.jasper"));
+            JasperReport jr = Impresion.reporte("vendedores");
             JasperPrint jp = JasperFillManager.fillReport(jr, null, cbd.getConexion());
             JasperViewer viewer = new JasperViewer(jp, false);
             viewer.setTitle("Vendedores.");
@@ -1867,7 +1963,7 @@ public class menu extends javax.swing.JFrame {
             ConexionBD cbd = new ConexionBD();
 //            String archivo ="C:\\Users\\USER\\Documents\\ventcontrol.1\\src\\reports\\productos.jasper";
 //            JasperReport jr = (JasperReport) JRLoader.loadObject(archivo);
-            JasperReport jr = (JasperReport) JRLoader.loadObject(getClass().getResource("/reports/productos.jasper"));
+            JasperReport jr = Impresion.reporte("productos");
             JasperPrint jp = JasperFillManager.fillReport(jr, null, cbd.getConexion());
             JasperViewer viewer = new JasperViewer(jp, false);
             viewer.setTitle("Productos.");
@@ -1881,7 +1977,7 @@ public class menu extends javax.swing.JFrame {
     private void jMenuItem29ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem29ActionPerformed
         try {
             ConexionBD cbd = new ConexionBD();
-            JasperReport jr = (JasperReport) JRLoader.loadObject(getClass().getResource("/reports/produpen.jasper"));
+            JasperReport jr = Impresion.reporte("produpen");
             JasperPrint jp = JasperFillManager.fillReport(jr, null, cbd.getConexion());
             JasperViewer viewer = new JasperViewer(jp, false);
             viewer.setTitle("Productos en Falta.");
@@ -1961,7 +2057,7 @@ public class menu extends javax.swing.JFrame {
             Map<String, Object> parametros = new HashMap<String, Object>();
             parametros.put("fecha", dia);
             ConexionBD cbd = new ConexionBD();
-            JasperReport jr = (JasperReport) JRLoader.loadObject(getClass().getResource("/reports/produven.jasper"));
+            JasperReport jr = Impresion.reporte("produven");
             JasperPrint jp = JasperFillManager.fillReport(jr, parametros, cbd.getConexion());
             JasperViewer viewer = new JasperViewer(jp, false);
             viewer.setTitle("Productos por Vencer.");

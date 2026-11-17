@@ -35,7 +35,9 @@ public class PanelEstadisticas extends JPanel {
 
     // ---- Parámetros ajustables ----
     /** Un producto se considera "con stock bajo" si su stock es menor o igual a este valor. */
-    static final int STOCK_BAJO = 5;
+    static int umbralStock() {
+        return Parametros.stockMinimo();
+    }
     /** Ventana (en días) para marcar productos "por vencer". */
     static final int DIAS_POR_VENCER = 30;
     /** Cada cuántos milisegundos se refresca solo el panel. */
@@ -263,7 +265,7 @@ public class PanelEstadisticas extends JPanel {
 
             // Stock bajo.
             try {
-                String filtro = " FROM producto WHERE CAST(stock AS numeric) <= " + STOCK_BAJO
+                String filtro = " FROM producto WHERE CAST(stock AS numeric) <= " + umbralStock()
                         + " AND codprodu::text NOT IN ('5', '9999999')";
                 ResultSet rs = st.executeQuery("SELECT count(*)" + filtro);
                 if (rs.next()) {
@@ -727,7 +729,7 @@ public class PanelEstadisticas extends JPanel {
             pill(g, x + 20, cy, "Stock bajo", "—", MUTED, w - 40);
             todoBien = false;
         } else {
-            pill(g, x + 20, cy, "Stock bajo (≤ " + STOCK_BAJO + " unidades)", String.valueOf(d.stockBajo),
+            pill(g, x + 20, cy, "Stock bajo (≤ " + umbralStock() + " unidades)", String.valueOf(d.stockBajo),
                     d.stockBajo > 0 ? RED : GREEN, w - 40);
             if (d.stockBajo > 0) {
                 todoBien = false;

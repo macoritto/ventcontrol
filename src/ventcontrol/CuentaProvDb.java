@@ -480,7 +480,7 @@ final class CuentaProvDb {
 
     /** Anota el pago en efectivo como retiro del turno y devuelve el código del retiro. */
     private static String nuevoRetiro(Connection cn, String fechaIso, long monto, String detalle, int usuarioId, TurnoCaja.Turno turno) throws SQLException {
-        PreparedStatement ps = cn.prepareStatement("SELECT COALESCE(max(CASE WHEN cod::text ~ '^[0-9]+$' THEN cod::text::bigint END) + 1, 1) FROM retiro");
+        PreparedStatement ps = cn.prepareStatement("SELECT COALESCE(max(CASE WHEN cod::text ~ '^[0-9]+$' THEN cod::text::bigint END) + 1, 1) FROM public.retiro");
         ResultSet rs = ps.executeQuery();
         rs.next();
         String cod = String.valueOf(rs.getLong(1));

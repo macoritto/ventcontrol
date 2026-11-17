@@ -93,34 +93,34 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codpresu}]]></textFieldExpression>
 			</textField>
-			<staticText>
+			<textField isBlankWhenNull="true">
 				<reportElement x="2" y="23" width="146" height="29" uuid="69d100f2-fff9-4510-ae0b-c870bb2c4ee8"/>
 				<textElement>
 					<font size="14" isBold="true" isItalic="false" isUnderline="false"/>
 				</textElement>
-				<text><![CDATA[GOMERIA GOMEZ]]></text>
-			</staticText>
-			<staticText>
+				<textFieldExpression><![CDATA[ventcontrol.Parametros.empresaNombre()]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="2" y="60" width="224" height="14" uuid="cb88bef0-53ac-467d-b170-d329b39548ee"/>
 				<textElement>
 					<font size="10" isBold="true" isItalic="true" isUnderline="false"/>
 				</textElement>
-				<text><![CDATA[RUTA 2 MCAL. ESTIGARRIBIA KM 132]]></text>
-			</staticText>
-			<staticText>
+				<textFieldExpression><![CDATA[ventcontrol.Parametros.empresaDireccion()]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="2" y="77" width="108" height="16" uuid="2acac595-9dde-49e0-8fdb-bd79dce50542"/>
 				<textElement>
 					<font size="10" isBold="true" isItalic="false" isUnderline="false"/>
 				</textElement>
-				<text><![CDATA[TELEF.: 0971-565875]]></text>
-			</staticText>
-			<staticText>
+				<textFieldExpression><![CDATA[ventcontrol.Parametros.lineaTelefono()]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="2" y="51" width="95" height="10" uuid="874ba3f1-88aa-466f-a49f-9cbc0ed061af"/>
 				<textElement>
 					<font size="10" isBold="true" isItalic="false" isUnderline="false"/>
 				</textElement>
-				<text><![CDATA[CORREO: gomeria.gomez@outlook.com]]></text>
-			</staticText>
+				<textFieldExpression><![CDATA[ventcontrol.Parametros.lineaCorreo()]]></textFieldExpression>
+			</textField>
 			<staticText>
 				<reportElement x="203" y="6" width="140" height="36" uuid="8a506a5d-373b-4b37-a6bb-1ea6862175c8"/>
 				<textElement>

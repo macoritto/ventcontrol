@@ -84,7 +84,7 @@ public class cargarinventario extends JDialog {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
     private void autonumerar(){
-            String sql="SELECT coalesce (max(id_inv+1),1) as newid from inventario";
+            String sql="SELECT coalesce (max(id_inv+1),1) as newid from public.inventario";
             conectar cc = new conectar();
             Connection cn = cc.conexion(); 
         try
@@ -763,7 +763,7 @@ void cargarprov(String valor){
     }
 
     private static String siguiente(Statement st, String tabla, String col) throws SQLException {
-        ResultSet r = st.executeQuery("SELECT coalesce(max(" + col + "),0)+1 AS n FROM " + tabla);
+        ResultSet r = st.executeQuery("SELECT coalesce(max(" + col + "),0)+1 AS n FROM public." + tabla);
         r.next();
         String n = r.getString("n");
         r.close();

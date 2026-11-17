@@ -114,7 +114,7 @@ final class GastosDb {
         Connection cn = null;
         try {
             cn = conexion();
-            PreparedStatement ps = cn.prepareStatement("SELECT COALESCE(max(CASE WHEN id::text ~ '^[0-9]+$' THEN id::text::bigint END) + 1, 1) FROM gastos");
+            PreparedStatement ps = cn.prepareStatement("SELECT COALESCE(max(CASE WHEN id::text ~ '^[0-9]+$' THEN id::text::bigint END) + 1, 1) FROM public.gastos");
             ResultSet rs = ps.executeQuery();
             rs.next();
             String id = String.valueOf(rs.getLong(1));

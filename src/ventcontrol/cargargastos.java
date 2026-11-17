@@ -63,7 +63,7 @@ public class cargargastos extends JDialog {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
     private void autonumerar(){
-            String sql="SELECT coalesce (max(id+1),1) as newid from gastos";
+            String sql="SELECT coalesce (max(id+1),1) as newid from public.gastos";
             conectar cc = new conectar();
             Connection cn = cc.conexion(); 
         try

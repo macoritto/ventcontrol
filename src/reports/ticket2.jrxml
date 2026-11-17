@@ -112,41 +112,41 @@ WHERE
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codventa}]]></textFieldExpression>
 			</textField>
-			<staticText>
+			<textField isBlankWhenNull="true">
 				<reportElement x="2" y="34" width="141" height="9" uuid="9f383b6d-e514-4bb2-8c13-511cfa2b782f"/>
 				<textElement>
 					<font size="7" isBold="true" isItalic="true" isUnderline="false"/>
 				</textElement>
-				<text><![CDATA[RUTA PYA. 03 KM 226]]></text>
-			</staticText>
-			<staticText>
+				<textFieldExpression><![CDATA[ventcontrol.Parametros.empresaDireccion()]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="2" y="45" width="69" height="12" uuid="583b266a-6fdc-4695-b0de-072db5cfd01c"/>
 				<textElement>
 					<font size="7" isBold="true" isItalic="false" isUnderline="false"/>
 				</textElement>
-				<text><![CDATA[YASY KAÑY - PY]]></text>
-			</staticText>
-			<staticText>
+				<textFieldExpression><![CDATA[ventcontrol.Parametros.empresaCiudad()]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="96" width="141" height="9" uuid="0cf316ef-c58b-48a6-ab72-878f2b93025d"/>
 				<textElement>
 					<font size="7" isBold="true" isItalic="false" isUnderline="false"/>
 				</textElement>
-				<text><![CDATA[TELEF.: 0984-276-120]]></text>
-			</staticText>
-			<staticText>
+				<textFieldExpression><![CDATA[ventcontrol.Parametros.lineaTelefono()]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="2" y="111" width="141" height="9" uuid="e1052e97-c296-44cd-b610-2d6b75d65329"/>
 				<textElement>
 					<font size="7" isBold="true" isItalic="false" isUnderline="false"/>
 				</textElement>
-				<text><![CDATA[CORREO: albertomacoritto1@hotmail.com]]></text>
-			</staticText>
-			<staticText>
+				<textFieldExpression><![CDATA[ventcontrol.Parametros.lineaCorreo()]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="67" y="19" width="83" height="9" uuid="71b23733-b1e3-4bc0-8e63-5834e806bb44"/>
 				<textElement>
 					<font size="7" isBold="true" isItalic="true" isUnderline="false"/>
 				</textElement>
-				<text><![CDATA[MACO ELECTRONICOS]]></text>
-			</staticText>
+				<textFieldExpression><![CDATA[ventcontrol.Parametros.empresaNombre()]]></textFieldExpression>
+			</textField>
 		</band>
 	</title>
 	<pageHeader>
@@ -301,13 +301,13 @@ WHERE
 			<line>
 				<reportElement x="2" y="0" width="191" height="1" uuid="1b9bcc7e-21c6-48ee-80f4-9bd1fee898ff"/>
 			</line>
-			<staticText>
+			<textField isBlankWhenNull="true">
 				<reportElement x="47" y="27" width="136" height="17" uuid="adfec7d3-b5cf-45aa-9160-0128c6baaa71"/>
 				<textElement>
 					<font fontName="SansSerif" size="7" isBold="true"/>
 				</textElement>
-				<text><![CDATA[GRACIAS POR SU PREFERENCIA!!]]></text>
-			</staticText>
+				<textFieldExpression><![CDATA[ventcontrol.Parametros.ticketPie()]]></textFieldExpression>
+			</textField>
 		</band>
 	</summary>
 </jasperReport>

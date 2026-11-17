@@ -1,0 +1,24 @@
+# HTTPS automático (Let's Encrypt) para {$DOMINIO}. Solo se publica lo necesario:
+#   /imagenes/*  -> fotos, directo desde la API (con caché larga)
+#   /api/sync/*  -> entrada del sincronizador del local (protegida con clave)
+#   el resto de /api queda cerrado hacia afuera; el sitio la usa por la red interna
+{$DOMINIO} {
+	encode zstd gzip
+
+	handle /imagenes/* {
+		rewrite * /api{path}
+		reverse_proxy api:8080
+	}
+
+	handle /api/sync/* {
+		reverse_proxy api:8080
+	}
+
+	handle /api/* {
+		respond "No encontrado" 404
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}

@@ -1,0 +1,16 @@
+# Copiar como sync.properties (junto al jar) y completar.
+
+# Base del sistema del local (solo lectura: usar el usuario web_sync, ver sql\rol_lectura_web.sql)
+local.url=jdbc:postgresql://localhost:5432/macocar
+local.usuario=web_sync
+local.clave=CAMBIAR-ESTA-CLAVE
+
+# Dirección de la web y clave compartida con el servidor (SYNC_API_KEY del archivo .env del servidor)
+api.url=https://www.tu-dominio.com
+api.clave=PEGAR-ACA-LA-MISMA-CLAVE-DEL-SERVIDOR
+
+# Cada cuántos minutos revisa si hay cambios
+intervalo.minutos=15
+
+# Archivo donde deja lo que hizo
+log.archivo=sync.log

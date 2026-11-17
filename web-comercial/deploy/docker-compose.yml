@@ -1,0 +1,65 @@
+# Web comercial completa: base propia, API, sitio y servidor web con HTTPS automático.
+# Uso:  copiar .env.example como .env, completarlo y correr:  docker compose up -d --build
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: catalogo
+      POSTGRES_USER: catalogo
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?falta DB_PASSWORD en .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catalogo -d catalogo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ../api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/catalogo
+      DB_USER: catalogo
+      DB_PASSWORD: ${DB_PASSWORD}
+      SYNC_API_KEY: ${SYNC_API_KEY:?falta SYNC_API_KEY en .env}
+
+  web:
+    build: ../web
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      API_URL: http://api:8080
+      SITE_URL: https://${DOMINIO:?falta DOMINIO en .env}
+      SITE_NAME: ${SITE_NAME:-Mi Negocio}
+      SITE_TAGLINE: ${SITE_TAGLINE:-}
+      WHATSAPP: ${WHATSAPP:-}
+      PHONE: ${PHONE:-}
+      ADDRESS: ${ADDRESS:-}
+      HOURS: ${HOURS:-}
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - web
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMINIO: ${DOMINIO}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:

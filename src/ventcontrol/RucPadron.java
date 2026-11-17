@@ -82,6 +82,25 @@ final class RucPadron {
     // ---------------------------------------------------------------------------------------
     //  Base de datos
     // ---------------------------------------------------------------------------------------
+    /** Crea las tablas del padrón (se llama al iniciar, antes de elegir sucursal, para que queden en el esquema público). */
+    static void asegurarTablas() throws SQLException {
+        Connection cn = null;
+        try {
+            cn = new conectar().conexion();
+            if (cn != null) {
+                asegurarTabla(cn);
+            }
+        } finally {
+            if (cn != null) {
+                try {
+                    cn.close();
+                } catch (SQLException ignorada) {
+                    // nada
+                }
+            }
+        }
+    }
+
     private static void asegurarTabla(Connection cn) throws SQLException {
         Statement st = cn.createStatement();
         st.executeUpdate("CREATE TABLE IF NOT EXISTS ruc_padron (ruc VARCHAR(20) PRIMARY KEY, dv VARCHAR(2), razon TEXT, "

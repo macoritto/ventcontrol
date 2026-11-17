@@ -79,6 +79,19 @@ where det.producto_codprodu=$P{cod} and v.fecha BETWEEN $P{vfecha} and $P{vfecha
 					</textElement>
 					<textFieldExpression><![CDATA[$P{vfecha1}]]></textFieldExpression>
 				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="22" y="34" width="265" height="13" forecolor="#FFFFFF" uuid="9d936e08-c80b-4f6f-8d28-3be828216219"/>
+					<textElement>
+						<font size="9" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[ventcontrol.Parametros.empresaNombre() + (ventcontrol.Parametros.empresaRuc().length() > 0 ? "   -   RUC " + ventcontrol.Parametros.empresaRuc() : "")]]></textFieldExpression>
+				</textField>
+				<image scaleImage="RetainShape" hAlign="Right" vAlign="Middle" onErrorType="Blank">
+					<reportElement x="502" y="2" width="50" height="49" uuid="50f39a56-d6a7-4b04-8ba2-3eb334a69a41">
+						<printWhenExpression><![CDATA[ventcontrol.Parametros.logo() != null]]></printWhenExpression>
+					</reportElement>
+					<imageExpression><![CDATA[ventcontrol.Parametros.logo()]]></imageExpression>
+				</image>
 			</frame>
 			<staticText>
 				<reportElement x="0" y="74" width="102" height="20" uuid="a141a080-fc4b-4865-8ec7-4a5acc2782ab"/>

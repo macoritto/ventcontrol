@@ -1100,7 +1100,7 @@ import model.Tipo;
                                                         try{
                                                             nombreImagen = ImagenProductoUtil.copiarImagen(imagenSeleccionada, cod.getText());
                                                         }catch(IOException iox){
-                                                            JOptionPane.showMessageDialog(null, "No se pudo copiar la imagen: "+iox.getMessage());
+                                                            JOptionPane.showMessageDialog(null, "No se pudo guardar la imagen del producto: "+iox.getMessage());
                                                         }
                                                     }
                                                     sql ="INSERT INTO producto (codprodu, nomprodu, costo, venta, venta_m, stock, promocion, historial, venta_c, por_ven, tipo_id, unidad_medida, cant_paquete, iva, estante, descuento,marca, descrip, vencimiento, id_droga, imagen) VALUES ('"+q(cod.getText())+"','" +q(nombre1.getText().toUpperCase())+ "','" +preciocompra.toString()+"','" +precioventa.toString()+ "','"+preciomayo.toString()+"','"+q(stock.getText())+"','0','"+q(descuento.getText())+"','"+preciocredito.toString()+"','0','"+codtipo.toString()+"','"+q(String.valueOf(medida1.getSelectedItem()))+"','"+q(canpaq.getText())+"','"+iva+"','"+q(estante.getText())+"','"+des+"','"+id_marca+"','"+q(nombre.getText())+"','"+fecha+"','1','"+q(nombreImagen)+"')";

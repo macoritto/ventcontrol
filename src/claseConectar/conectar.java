@@ -1,29 +1,22 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package claseConectar;
 import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
 import javax.swing.JOptionPane;
+
 /**
- *
- * @author Usuario
+ * Abre la conexión con la base de datos usando la configuración guardada (ver {@link ConfigConexion}).
  */
 public class conectar {
     Connection conect = null;
         public Connection conexion(){
+            ConfigConexion c = ConfigConexion.actual();
             try{
-                Class.forName("org.postgresql.Driver");
-                //conect = DriverManager.getConnection("jdbc:postgresql://localhost:5433/macocar", "postgres", "macorittogo");
-                conect = DriverManager.getConnection("jdbc:postgresql://192.168.100.56:5433/macocar", "postgres", "macorittogo");
-                //conect = DriverManager.getConnection("jdbc:postgresql://192.168.100.11:5433/ventcontrol", "postgres", "macorittogo");
+                conect = c.abrir();
             }catch(Exception e){
-                JOptionPane.showConfirmDialog(null,"Error "+e);
+                JOptionPane.showMessageDialog(null, "No se pudo conectar con la base de datos (" + c.host + ":" + c.puerto + "/" + c.base + ").\n"
+                        + e.getMessage() + "\n\nPuede cambiar los datos con el acceso directo \"Configurar conexión\".",
+                        "Base de datos", JOptionPane.ERROR_MESSAGE);
             }
             return conect;
         }
-    
+
 }

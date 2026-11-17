@@ -77,6 +77,7 @@ final class Permisos {
         p(g, "productos.crear", "Registrar productos");
         p(g, "productos.modificar", "Modificar productos");
         p(g, "productos.eliminar", "Eliminar productos");
+        p(g, "productos.promociones", "Crear y administrar promociones y combos");
         g = "Vendedores";
         p(g, "vendedores.ver", "Ver vendedores");
         p(g, "vendedores.crear", "Registrar vendedores");
@@ -112,10 +113,16 @@ final class Permisos {
         g = "Informes";
         p(g, "informes.ventas", "Informes de ventas (del día, por producto, marca, tipo, cliente, mejores productos)");
         p(g, "informes.listados", "Listados (clientes, proveedores, vendedores, productos, faltantes, a vencer)");
+        p(g, "informes.productos", "Informes de productos (más vendidos, a reponer, capital parado)");
+        g = "Sucursales";
+        p(g, "sucursales.admin", "Administrar sucursales y sus usuarios");
+        p(g, "sucursales.transferir", "Transferir mercadería entre sucursales");
         g = "Sistema";
         p(g, "sistema.usuarios", "Administrar usuarios");
         p(g, "sistema.roles", "Administrar roles y permisos");
         p(g, "sistema.impresoras", "Configurar impresoras");
+        p(g, "sistema.parametros", "Parámetros del sistema (datos de la empresa, logo, impuestos)");
+        p(g, "alertas.configurar", "Configurar alertas y tareas programadas");
     }
 
     static List<Permiso> todos() {

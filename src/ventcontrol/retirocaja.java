@@ -148,7 +148,7 @@ public class retirocaja extends JDialog {
         } 
     }
     private void autonumerar(){
-            String sql="SELECT coalesce (max(cod+1),1) as newid from retiro";
+            String sql="SELECT coalesce (max(cod+1),1) as newid from public.retiro";
             conectar cc = new conectar();
             Connection cn = cc.conexion(); 
         try
@@ -163,7 +163,7 @@ public class retirocaja extends JDialog {
         }
     }
     private void autonumerargasto(){
-            String sql="SELECT coalesce (max(id+1),1) as newid from gastos";
+            String sql="SELECT coalesce (max(id+1),1) as newid from public.gastos";
             conectar cc = new conectar();
             Connection cn = cc.conexion(); 
         try

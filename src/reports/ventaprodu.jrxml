@@ -80,6 +80,19 @@ INNER JOIN cliente c on v.cliente_id= c.id where v.fecha BETWEEN $P{vfecha} and 
 					</textElement>
 					<textFieldExpression><![CDATA[$P{vfecha1}]]></textFieldExpression>
 				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="22" y="34" width="265" height="13" forecolor="#FFFFFF" uuid="8dfad0e3-8683-4e75-ab36-d37375774914"/>
+					<textElement>
+						<font size="9" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[ventcontrol.Parametros.empresaNombre() + (ventcontrol.Parametros.empresaRuc().length() > 0 ? "   -   RUC " + ventcontrol.Parametros.empresaRuc() : "")]]></textFieldExpression>
+				</textField>
+				<image scaleImage="RetainShape" hAlign="Right" vAlign="Middle" onErrorType="Blank">
+					<reportElement x="502" y="2" width="50" height="49" uuid="e93284c4-8ddb-483a-830c-e91d83312e27">
+						<printWhenExpression><![CDATA[ventcontrol.Parametros.logo() != null]]></printWhenExpression>
+					</reportElement>
+					<imageExpression><![CDATA[ventcontrol.Parametros.logo()]]></imageExpression>
+				</image>
 			</frame>
 			<staticText>
 				<reportElement x="0" y="74" width="89" height="20" uuid="a141a080-fc4b-4865-8ec7-4a5acc2782ab"/>

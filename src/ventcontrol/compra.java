@@ -299,7 +299,7 @@ void cargarproducto(String valor){
         if(valor.equals("")){
             tablaproaux.removeAll();
         }else{
-            sql="SELECT * FROM producto where codprodu='"+valor+"' and codprodu='10000' ORDER BY codprodu";
+            sql="SELECT * FROM producto where coalesce(activo,true) and codprodu='"+valor+"' and codprodu='10000' ORDER BY codprodu";
             System.out.print("entra en el segundo");
             model = new DefaultTableModel (null, titulos){
                 public boolean isCellEditable(int rowIndex,int columnIndex){return false;}
@@ -458,7 +458,7 @@ void buscarPorCodigo(String valor){
         if(cn == null){
             return;
         }
-        PreparedStatement ps = cn.prepareStatement("SELECT codprodu, nomprodu, costo, stock, unidad_medida FROM producto WHERE (CAST(codprodu AS TEXT)=? OR CAST(estante AS TEXT)=?) AND CAST(codprodu AS TEXT)<>'10000' ORDER BY codprodu");
+        PreparedStatement ps = cn.prepareStatement("SELECT codprodu, nomprodu, costo, stock, unidad_medida FROM producto where coalesce(activo,true) and (CAST(codprodu AS TEXT)=? OR CAST(estante AS TEXT)=?) AND CAST(codprodu AS TEXT)<>'10000' ORDER BY codprodu");
         ps.setString(1, valor);
         ps.setString(2, valor);
         ResultSet rs = ps.executeQuery();
@@ -534,7 +534,7 @@ void cargardescrip(String valor){
         try{
             cn = new conectar().conexion();
             if(cn != null){
-                PreparedStatement ps = cn.prepareStatement("SELECT codprodu, nomprodu, costo, stock, unidad_medida FROM producto WHERE UPPER(nomprodu) LIKE UPPER(?) AND CAST(codprodu AS TEXT)<>'10000' ORDER BY nomprodu");
+                PreparedStatement ps = cn.prepareStatement("SELECT codprodu, nomprodu, costo, stock, unidad_medida FROM producto where coalesce(activo,true) and UPPER(nomprodu) LIKE UPPER(?) AND CAST(codprodu AS TEXT)<>'10000' ORDER BY nomprodu");
                 ps.setString(1, "%" + valor + "%");
                 ResultSet rs = ps.executeQuery();
                 while(rs.next()){
@@ -605,7 +605,7 @@ void abrirprov(){
     }
 }
 private void autonumerar(){
-            String sql="SELECT coalesce (max(codcompra+1),1) as newid from compra";
+            String sql="SELECT coalesce (max(codcompra+1),1) as newid from public.compra";
             conectar cc = new conectar();
             Connection cn = cc.conexion(); 
         try

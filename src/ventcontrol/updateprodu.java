@@ -1060,7 +1060,7 @@ import model.Tipo;
                                                 try{
                                                     nombreImagenFinal = ImagenProductoUtil.copiarImagen(imagenSeleccionada, cod.getText());
                                                 }catch(IOException iox){
-                                                    JOptionPane.showMessageDialog(null, "No se pudo copiar la imagen: "+iox.getMessage());
+                                                    JOptionPane.showMessageDialog(null, "No se pudo guardar la imagen del producto: "+iox.getMessage());
                                                 }
                                             }
                                             sql ="UPDATE producto SET nomprodu='"+nombre.getText()+"', costo='"+preciocompra.toString()+"', venta='"+precioventa.toString()+"', venta_m='"+preciomayo.toString()+"', stock='"+stock.getText()+"', promocion='0', historial='"+descuento.getText()+"', venta_c='"+preciocredito.toString()+"', por_ven='0', tipo_id='"+codtipo.toString()+"', unidad_medida='"+medida.getSelectedItem()+"', cant_paquete='"+canpaq.getText()+"', iva='"+iva+"', estante='"+estante.getText()+"', descuento='"+des+"', marca='"+id_marca+"', descrip='"+nombre1.getText()+"', vencimiento='"+fecha+"', id_droga='1', imagen='"+nombreImagenFinal+"'  where codprodu='"+cod.getText()+"'";

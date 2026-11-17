@@ -64,7 +64,7 @@ import javax.swing.table.DefaultTableModel;
         getContentPane().add(medioPago, new org.netbeans.lib.awtextra.AbsoluteConstraints(380, 190, 130, 30), 0);
     }
     private void autonumerar(){
-            String sql="SELECT coalesce (max(idpago+1),1) as newid from pago";
+            String sql="SELECT coalesce (max(idpago+1),1) as newid from public.pago";
             conectar cc = new conectar();
             Connection cn = cc.conexion(); 
         try

@@ -41,6 +41,19 @@
 					<reportElement x="455" y="63" width="100" height="13" uuid="c7892436-cc95-4a15-8486-f8f3bf9ef6a2"/>
 					<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
 				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement x="20" y="64" width="350" height="13" forecolor="#FFFFFF" uuid="4dac51ef-d064-4715-b6db-12509ea254d2"/>
+					<textElement>
+						<font size="9" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[ventcontrol.Parametros.empresaNombre() + (ventcontrol.Parametros.empresaRuc().length() > 0 ? "   -   RUC " + ventcontrol.Parametros.empresaRuc() : "")]]></textFieldExpression>
+				</textField>
+				<image scaleImage="RetainShape" hAlign="Right" vAlign="Middle" onErrorType="Blank">
+					<reportElement x="470" y="4" width="80" height="56" uuid="dacd28b0-99d9-46ff-800b-38e23f779fce">
+						<printWhenExpression><![CDATA[ventcontrol.Parametros.logo() != null]]></printWhenExpression>
+					</reportElement>
+					<imageExpression><![CDATA[ventcontrol.Parametros.logo()]]></imageExpression>
+				</image>
 			</frame>
 		</band>
 	</title>

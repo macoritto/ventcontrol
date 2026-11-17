@@ -357,7 +357,7 @@ final class TurnoCaja {
         try {
             cn = conexion();
             PreparedStatement ps = cn.prepareStatement("INSERT INTO turno (id, caja_id, usuario_id, apertura, monto_inicial, estado) "
-                    + "SELECT coalesce(max(id), 0) + 1, ?, ?, now(), ?, 'Abierto' FROM turno RETURNING id");
+                    + "SELECT coalesce(max(id), 0) + 1, ?, ?, now(), ?, 'Abierto' FROM public.turno RETURNING id");
             ps.setInt(1, cajaId);
             ps.setInt(2, usuarioId);
             ps.setLong(3, montoInicial);
@@ -417,7 +417,7 @@ final class TurnoCaja {
         Connection cn = null;
         try {
             cn = conexion();
-            PreparedStatement ps = cn.prepareStatement("INSERT INTO cajas (id, nombre, activa) SELECT coalesce(max(id), 0) + 1, ?, true FROM cajas");
+            PreparedStatement ps = cn.prepareStatement("INSERT INTO cajas (id, nombre, activa) SELECT coalesce(max(id), 0) + 1, ?, true FROM public.cajas");
             ps.setString(1, nombre.trim());
             ps.executeUpdate();
             ps.close();

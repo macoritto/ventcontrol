@@ -51,6 +51,11 @@ public class producto extends JDialog {
     Integer band=0;
     Integer usuarioactu;
     private ProductoExtras extras;
+    private int modoEstado = ProductoBaja.ACTIVOS;
+    private final javax.swing.JButton baja = new javax.swing.JButton();
+    private final javax.swing.JButton webBtn = new javax.swing.JButton();
+    private final javax.swing.JLabel estadoLbl = new javax.swing.JLabel("MOSTRAR");
+    private final javax.swing.JComboBox estadoCombo = new javax.swing.JComboBox(new String[]{"Productos activos", "Dados de baja"});
     private final javax.swing.JButton historial = new javax.swing.JButton();
     public producto(menu menuprincipal, boolean modal, Integer usuario) {
         super(menuprincipal, modal);
@@ -79,45 +84,45 @@ public class producto extends JDialog {
         Double contador=0.0, sumacompra=0.0, sumaventa=0.0, aux1=0.0,aux2=0.0;
         if(tipo.equals("") && marca.equals("") && droga.equals("")){
                 if(valor.equals("")){
-                    sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' ORDER BY codprodu ";
+                    sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' ORDER BY codprodu ";
                     System.out.print("entra en el simple LOS DOS VACIOS");
                 }else{
-                     sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(p.nomprodu) LIKE UPPER('%"+valor+"%') ORDER BY p.codprodu";
+                     sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(p.nomprodu) LIKE UPPER('%"+valor+"%') ORDER BY p.codprodu";
                     System.out.print("entra en el segundo LOS DOS VACIOS");
                 }              
         }else{
             if(!tipo.equals("") && !marca.equals("") && !droga.equals("")){
                 if(valor.equals("")){
-                    sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') ORDER BY codprodu ";
+                    sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') ORDER BY codprodu ";
                     System.out.print("entra en el simple LOS DOS LLENOS");
                 }else{
-                     sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(p.nomprodu) LIKE UPPER('%"+valor+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') ORDER BY p.codprodu";
+                     sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(p.nomprodu) LIKE UPPER('%"+valor+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') ORDER BY p.codprodu";
                     System.out.print("entra en el segundo ACAA LOS DOS LLENOS");
                 }               
             }else{
                 if(!marca.equals("")){
                     if(valor.equals("")){
-                        sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') ORDER BY codprodu ";
+                        sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') ORDER BY codprodu ";
                         System.out.print("entra en el simple marca LLENO");
                     }else{
-                        sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(nomprodu) LIKE UPPER('%"+valor+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') ORDER BY p.codprodu";
+                        sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(nomprodu) LIKE UPPER('%"+valor+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') ORDER BY p.codprodu";
                         System.out.print("entra en el segundo marcaPRODUCTO LLENO");
                     }
                 }else{
                     if(!tipo.equals("")){
                         if(valor.equals("")){
-                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY codprodu ";
+                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY codprodu ";
                             System.out.print("entra en el simple TIPO LLENO");
                         }else{
-                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(nomprodu) LIKE UPPER('%"+valor+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY p.codprodu";
+                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(nomprodu) LIKE UPPER('%"+valor+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY p.codprodu";
                             System.out.print("entra en el segundo TIPO LLENO");
                         }
                     }else{
                         if(valor.equals("")){
-                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%')  ORDER BY codprodu ";
+                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%')  ORDER BY codprodu ";
                             System.out.print("entra en el simple TIPO LLENO");
                         }else{
-                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(nomprodu) LIKE UPPER('%"+valor+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY p.codprodu";
+                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(nomprodu) LIKE UPPER('%"+valor+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY p.codprodu";
                             System.out.print("entra en el segundo TIPO LLENO");
                         }
                     }
@@ -195,45 +200,45 @@ public class producto extends JDialog {
         Double contador=0.0, sumacompra=0.0, sumaventa=0.0, aux1=0.0,aux2=0.0;
         if(nombre.equals("") && tipo.equals("") && droga.equals("")){
                 if(valor.equals("")){
-                    sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre dnombre FROM producto p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' ORDER BY codprodu ";
+                    sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' ORDER BY codprodu ";
                     System.out.print("entra en el simple LOS DOS VACIOS");
                 }else{
-                     sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p inner join marca a on p.marca=a.id_marca INNER JOIN droga d ON d.id_droga=p.id_droga INNER JOIN tipo t ON t.id=p.tipo_id where UPPER(a.nombre) LIKE UPPER('%"+valor+"%') ORDER BY p.codprodu";
+                     sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p inner join marca a on p.marca=a.id_marca INNER JOIN droga d ON d.id_droga=p.id_droga INNER JOIN tipo t ON t.id=p.tipo_id where UPPER(a.nombre) LIKE UPPER('%"+valor+"%') ORDER BY p.codprodu";
                     System.out.print("entra en el segundo LOS DOS VACIOS");
                 }              
         }else{
             if(!nombre.equals("") && !tipo.equals("")&& !droga.equals("")){
                 if(valor.equals("")){
-                    sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(nomprodu) LIKE UPPER('%"+nombre+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') ORDER BY codprodu ";
+                    sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(nomprodu) LIKE UPPER('%"+nombre+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') ORDER BY codprodu ";
                     System.out.print("entra en el simple LOS DOS LLENOS");
                 }else{
-                     sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(a.nombre) LIKE UPPER('%"+valor+"%') and UPPER(nomprodu) LIKE UPPER('%"+nombre+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') ORDER BY p.codprodu";
+                     sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(a.nombre) LIKE UPPER('%"+valor+"%') and UPPER(nomprodu) LIKE UPPER('%"+nombre+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') ORDER BY p.codprodu";
                     System.out.print("entra en el segundo ACAA LOS DOS LLENOS");
                 }               
             }else{
                 if(!nombre.equals("")){
                     if(valor.equals("")){
-                        sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(nomprodu) LIKE UPPER('%"+nombre+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') ORDER BY codprodu ";
+                        sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(nomprodu) LIKE UPPER('%"+nombre+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') ORDER BY codprodu ";
                         System.out.print("entra en el simple PRODUCTO LLENO");
                     }else{
-                        sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(a.nombre) LIKE UPPER('%"+valor+"%') and UPPER(nomprodu) LIKE UPPER('%"+nombre+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') ORDER BY p.codprodu";
+                        sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(a.nombre) LIKE UPPER('%"+valor+"%') and UPPER(nomprodu) LIKE UPPER('%"+nombre+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') ORDER BY p.codprodu";
                         System.out.print("entra en el segundo PRODUCTO LLENO");
                     }
                 }else{
                     if(!tipo.equals("")){
                         if(valor.equals("")){
-                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(nomprodu) LIKE UPPER('%"+nombre+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') ORDER BY codprodu ";
+                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(nomprodu) LIKE UPPER('%"+nombre+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') ORDER BY codprodu ";
                             System.out.print("entra en el simple TIPO LLENO");
                         }else{
-                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(a.nombre) LIKE UPPER('%"+valor+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(nomprodu) LIKE UPPER('%"+nombre+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') ORDER BY p.codprodu";
+                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(a.nombre) LIKE UPPER('%"+valor+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(nomprodu) LIKE UPPER('%"+nombre+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') ORDER BY p.codprodu";
                             System.out.print("entra en el segundo TIPO LLENO");
                         }
                     }else{
                         if(valor.equals("")){
-                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(nomprodu) LIKE UPPER('%"+nombre+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') ORDER BY codprodu ";
+                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(nomprodu) LIKE UPPER('%"+nombre+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') ORDER BY codprodu ";
                             System.out.print("entra en el simple TIPO LLENO");
                         }else{
-                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(a.nombre) LIKE UPPER('%"+valor+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(nomprodu) LIKE UPPER('%"+nombre+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') ORDER BY p.codprodu";
+                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(a.nombre) LIKE UPPER('%"+valor+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(nomprodu) LIKE UPPER('%"+nombre+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') ORDER BY p.codprodu";
                             System.out.print("entra en el segundo TIPO LLENO");
                         }
                     }
@@ -348,45 +353,45 @@ public class producto extends JDialog {
 //            }     
         if(marca.equals("") && producto.equals("") && droga.equals("")){
                 if(tipo.equals("")){
-                    sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre dnombre FROM producto p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' ORDER BY codprodu ";
+                    sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' ORDER BY codprodu ";
                     System.out.print("entra en el simple LOS DOS VACIOS");
                 }else{
-                     sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p inner join marca a on p.marca=a.id_marca INNER JOIN droga d ON d.id_droga=p.id_droga INNER JOIN tipo t ON t.id=p.tipo_id where UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') ORDER BY p.codprodu";
+                     sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p inner join marca a on p.marca=a.id_marca INNER JOIN droga d ON d.id_droga=p.id_droga INNER JOIN tipo t ON t.id=p.tipo_id where UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') ORDER BY p.codprodu";
                     System.out.print("entra en el segundo LOS DOS VACIOS");
                 }              
         }else{
             if(!producto.equals("") && !marca.equals("")&& !droga.equals("")){
                 if(tipo.equals("")){
-                    sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') ORDER BY codprodu ";
+                    sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') ORDER BY codprodu ";
                     System.out.print("entra en el simple LOS DOS LLENOS");
                 }else{
-                     sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') ORDER BY p.codprodu";
+                     sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') ORDER BY p.codprodu";
                     System.out.print("entra en el segundo ACAA LOS DOS LLENOS");
                 }               
             }else{
                 if(!producto.equals("")){
                     if(tipo.equals("")){
-                        sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY codprodu ";
+                        sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY codprodu ";
                         System.out.print("entra en el simple PRODUCTO LLENO");
                     }else{
-                        sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY p.codprodu";
+                        sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY p.codprodu";
                         System.out.print("entra en el segundo PRODUCTO LLENO");
                     }
                 }else{
                     if(!marca.equals("")){
                         if(tipo.equals("")){
-                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') ORDER BY codprodu ";
+                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') ORDER BY codprodu ";
                             System.out.print("entra en el simple TIPO LLENO");
                         }else{
-                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') ORDER BY p.codprodu";
+                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') ORDER BY p.codprodu";
                             System.out.print("entra en el segundo TIPO LLENO");
                         }
                     }else{
                         if(droga.equals("")){
-                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY codprodu ";
+                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY codprodu ";
                             System.out.print("entra en el simple TIPO LLENO");
                         }else{
-                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY p.codprodu";
+                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY p.codprodu";
                             System.out.print("entra en el segundo TIPO LLENO");
                         }
                     }
@@ -462,45 +467,45 @@ public class producto extends JDialog {
         Double contador=0.0, sumacompra=0.0, sumaventa=0.0, aux1=0.0,aux2=0.0;
         if(marca.equals("") && producto.equals("") && tipo.equals("")){
                 if(droga.equals("")){
-                    sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre dnombre FROM producto p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' ORDER BY codprodu ";
+                    sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' ORDER BY codprodu ";
                     System.out.print("entra en el simple LOS DOS VACIOS");
                 }else{
-                     sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p inner join marca a on p.marca=a.id_marca INNER JOIN droga d ON d.id_droga=p.id_droga INNER JOIN tipo t ON t.id=p.tipo_id where UPPER(d.nombre) LIKE UPPER('%"+droga+"%') ORDER BY p.codprodu";
+                     sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p inner join marca a on p.marca=a.id_marca INNER JOIN droga d ON d.id_droga=p.id_droga INNER JOIN tipo t ON t.id=p.tipo_id where UPPER(d.nombre) LIKE UPPER('%"+droga+"%') ORDER BY p.codprodu";
                     System.out.print("entra en el segundo LOS DOS VACIOS");
                 }              
         }else{
             if(!producto.equals("") && !marca.equals("")&& !tipo.equals("")){
                 if(tipo.equals("")){
-                    sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') ORDER BY codprodu ";
+                    sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') ORDER BY codprodu ";
                     System.out.print("entra en el simple LOS DOS LLENOS");
                 }else{
-                     sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') ORDER BY p.codprodu";
+                     sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') ORDER BY p.codprodu";
                     System.out.print("entra en el segundo ACAA LOS DOS LLENOS");
                 }               
             }else{
                 if(!producto.equals("")){
                     if(droga.equals("")){
-                        sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY codprodu ";
+                        sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY codprodu ";
                         System.out.print("entra en el simple PRODUCTO LLENO");
                     }else{
-                        sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY p.codprodu";
+                        sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY p.codprodu";
                         System.out.print("entra en el segundo PRODUCTO LLENO");
                     }
                 }else{
                     if(!marca.equals("")){
                         if(droga.equals("")){
-                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') ORDER BY codprodu ";
+                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') ORDER BY codprodu ";
                             System.out.print("entra en el simple TIPO LLENO");
                         }else{
-                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY p.codprodu";
+                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY p.codprodu";
                             System.out.print("entra en el segundo TIPO LLENO");
                         }
                     }else{
                         if(droga.equals("")){
-                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY codprodu ";
+                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p JOIN marca a ON a.id_marca=p.marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga WHERE codprodu!='5' and UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY codprodu ";
                             System.out.print("entra en el simple TIPO LLENO");
                         }else{
-                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM producto p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY p.codprodu";
+                            sql="SELECT p.codprodu as codprodu, p.nomprodu as nomprodu, p.costo as costo, p.stock as stock, p.venta as venta, a.nombre as nombre, t.nombre as tnombre, d.nombre as dnombre FROM (SELECT * FROM producto WHERE "+ProductoBaja.filtroLista(modoEstado)+") p inner join marca a on p.marca=a.id_marca INNER JOIN tipo t ON t.id=p.tipo_id INNER JOIN droga d ON d.id_droga=p.id_droga where UPPER(t.nombre) LIKE UPPER('%"+tipo+"%') and UPPER(d.nombre) LIKE UPPER('%"+droga+"%') and UPPER(nomprodu) LIKE UPPER('%"+producto+"%') and UPPER(a.nombre) LIKE UPPER('%"+marca+"%') ORDER BY p.codprodu";
                             System.out.print("entra en el segundo TIPO LLENO");
                         }
                     }
@@ -579,6 +584,97 @@ public class producto extends JDialog {
         view.setEnabled(false);
         delete.setEnabled(false);
         historial.setEnabled(false);
+        baja.setEnabled(false);
+        webBtn.setEnabled(false);
+    }
+
+    private java.util.List<String> codigosSeleccionados() {
+        java.util.List<String> l = new java.util.ArrayList<String>();
+        for (int f : tablacliente.getSelectedRows()) {
+            l.add(tablacliente.getValueAt(f, 0).toString());
+        }
+        return l;
+    }
+
+    /** Da de baja (o reactiva, si se está viendo la lista de bajas) los productos seleccionados. */
+    private void bajaActionPerformed() {
+        java.util.List<String> cods = codigosSeleccionados();
+        if (cods.isEmpty()) {
+            return;
+        }
+        if (!Sesion.puede("productos.modificar")) {
+            JOptionPane.showMessageDialog(this, "No tiene permiso para modificar productos.");
+            return;
+        }
+        boolean reactivar = modoEstado == ProductoBaja.BAJAS;
+        String motivo = "";
+        if (reactivar) {
+            if (JOptionPane.showConfirmDialog(this, "¿Reactivar " + cods.size() + " producto(s)? Volverán a aparecer en ventas, presupuestos y compras.",
+                    "Reactivar", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+                return;
+            }
+        } else {
+            Object r = JOptionPane.showInputDialog(this, "Se dará de baja " + cods.size() + " producto(s): no saldrán en ventas, presupuestos, compras ni en la web,\n"
+                    + "pero se conserva todo su historial y se puede reactivar cuando quiera.\n\nMotivo (opcional):",
+                    "Dar de baja", JOptionPane.QUESTION_MESSAGE, null, null, "");
+            if (r == null) {
+                return;
+            }
+            motivo = r.toString().trim();
+        }
+        try {
+            int n = ProductoBaja.cambiarEstado(cods, reactivar, motivo);
+            bloquear();
+            cargar("", "", "", "");
+            extras.recargar();
+            JOptionPane.showMessageDialog(this, n + (reactivar ? " producto(s) reactivado(s)." : " producto(s) dado(s) de baja."));
+        } catch (java.sql.SQLException ex) {
+            JOptionPane.showMessageDialog(this, "No se pudo cambiar el estado: " + ex.getMessage());
+        }
+    }
+
+    /** Alterna si el producto seleccionado se publica en la web (no afecta a las ventas del local). */
+    private void webActionPerformed() {
+        int fila = tablacliente.getSelectedRow();
+        if (fila < 0) {
+            return;
+        }
+        if (!Sesion.puede("productos.modificar")) {
+            JOptionPane.showMessageDialog(this, "No tiene permiso para modificar productos.");
+            return;
+        }
+        String cod = tablacliente.getValueAt(fila, 0).toString();
+        String nombre = tablacliente.getValueAt(fila, 1).toString();
+        try {
+            Connection cn = new conectar().conexion();
+            boolean actual = true;
+            try {
+                PreparedStatement ps = cn.prepareStatement("SELECT publicar_web FROM producto WHERE CAST(codprodu AS TEXT) = ?");
+                ps.setString(1, cod);
+                ResultSet rs = ps.executeQuery();
+                if (rs.next()) {
+                    actual = rs.getBoolean(1);
+                }
+                rs.close();
+                ps.close();
+            } finally {
+                cn.close();
+            }
+            java.util.List<String> l = new java.util.ArrayList<String>();
+            l.add(cod);
+            ProductoBaja.cambiarPublicacion(l, !actual);
+            JOptionPane.showMessageDialog(this, "«" + nombre + "» " + (actual ? "ya NO se muestra en la web." : "ahora SE MUESTRA en la web."));
+        } catch (java.sql.SQLException ex) {
+            JOptionPane.showMessageDialog(this, "No se pudo cambiar la publicación: " + ex.getMessage());
+        }
+    }
+
+    /** Ajusta el texto del botón de baja según la lista que se está viendo. */
+    private void actualizarBotonBaja() {
+        boolean bajas = modoEstado == ProductoBaja.BAJAS;
+        baja.setText(bajas ? "Reactivar" : "Dar de baja");
+        baja.setToolTipText(bajas ? "Volver a ofrecer el producto seleccionado en ventas, compras y web"
+                : "Sacar de circulación el producto seleccionado sin borrarlo (conserva el historial)");
     }
 
     /** Abre el historial de movimientos (compras, ventas, ajustes...) del producto seleccionado. */
@@ -681,6 +777,8 @@ public class producto extends JDialog {
                     view.setEnabled(hay);
                     delete.setEnabled(hay);
                     historial.setEnabled(hay);
+                    baja.setEnabled(hay);
+                    webBtn.setEnabled(hay && modoEstado == ProductoBaja.ACTIVOS);
                 }
             }
         });
@@ -871,6 +969,44 @@ public class producto extends JDialog {
         });
         getContentPane().add(historial);
 
+        EstiloUI.botonLateral(baja);
+        baja.setIcon(EstiloUI.icono(EstiloUI.ICONO_X, 22, Color.WHITE));
+        baja.setEnabled(false);
+        actualizarBotonBaja();
+        baja.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                bajaActionPerformed();
+            }
+        });
+        getContentPane().add(baja);
+
+        estadoLbl.setFont(EstiloUI.fuente(Font.BOLD, 11));
+        estadoLbl.setForeground(EstiloUI.MUTED);
+        getContentPane().add(estadoLbl);
+        EstiloUI.combo(estadoCombo);
+        estadoCombo.setToolTipText("Productos en circulación o dados de baja (no se borran: conservan su historial)");
+        estadoCombo.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                modoEstado = estadoCombo.getSelectedIndex() == 1 ? ProductoBaja.BAJAS : ProductoBaja.ACTIVOS;
+                actualizarBotonBaja();
+                bloquear();
+                cargar("", "", "", "");
+                extras.recargar();
+            }
+        });
+        getContentPane().add(estadoCombo);
+
+        EstiloUI.botonSecundario(webBtn);
+        webBtn.setText("Mostrar / ocultar en web");
+        webBtn.setToolTipText("Publica u oculta en la página web el producto seleccionado (sigue vendiéndose en el local)");
+        webBtn.setEnabled(false);
+        webBtn.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                webActionPerformed();
+            }
+        });
+        getContentPane().add(webBtn);
+
         catalogosLbl.setFont(EstiloUI.fuente(Font.BOLD, 11));
         catalogosLbl.setForeground(new Color(120, 146, 172));
         catalogosLbl.setText("CATÁLOGOS");
@@ -999,11 +1135,12 @@ public class producto extends JDialog {
         nuevo.setBounds(18, 176, bw, 46);
         view.setBounds(18, 230, bw, 46);
         historial.setBounds(18, 284, bw, 46);
-        delete.setBounds(18, 338, bw, 46);
-        catalogosLbl.setBounds(24, 404, bw, 16);
-        nmarca.setBounds(18, 426, bw, 46);
-        ntipo.setBounds(18, 480, bw, 46);
-        cambio.setBounds(18, 534, bw, 46);
+        baja.setBounds(18, 338, bw, 46);
+        delete.setBounds(18, 392, bw, 46);
+        catalogosLbl.setBounds(24, 454, bw, 16);
+        nmarca.setBounds(18, 476, bw, 46);
+        ntipo.setBounds(18, 530, bw, 46);
+        cambio.setBounds(18, 584, bw, 46);
 
         // Zona principal: búsquedas arriba, tabla en el medio, totales y botones abajo.
         int x0 = sidebarW + 28;
@@ -1032,6 +1169,9 @@ public class producto extends JDialog {
         montocompra.setBounds(x0 + 140, fy + 18, 190, 30);
         jLabel7.setBounds(x0 + 350, fy, 160, 16);
         montoventa.setBounds(x0 + 350, fy + 18, 190, 30);
+        estadoLbl.setBounds(x0, fy - 2, 120, 14);
+        estadoCombo.setBounds(x0, fy + 14, 190, 36);
+        webBtn.setBounds(x0 + 202, fy + 14, 190, 36);
         btnprinter1.setBounds(right - 170, fy + 6, 170, 40);
         btnprinter.setBounds(right - 170 - 12 - 130, fy + 6, 130, 40);
     }

@@ -580,7 +580,7 @@ void abrirprov(){
     }
 }
 private void autonumerar(){
-            String sql="SELECT coalesce (max(codcompra+1),1) as newid from compra";
+            String sql="SELECT coalesce (max(codcompra+1),1) as newid from public.compra";
             conectar cc = new conectar();
             Connection cn = cc.conexion(); 
         try

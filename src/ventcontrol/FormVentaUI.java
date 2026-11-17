@@ -75,6 +75,8 @@ final class FormVentaUI {
         JComponent fecha;
         // totales y acciones
         JLabel capIva5, capIva10, capTotIva, capTotal;
+        /** Opcional: aviso de ahorro por promociones, al pie de la tarjeta de totales (solo Ventas). */
+        JLabel promo;
         JTextField iva5, iva10, totIva, total;
         JButton guardar, ticket, cancelar;
         /** Botón opcional "Agregar" dentro de la tarjeta del producto (Ventas agrega con Enter y no lo usa). */
@@ -349,7 +351,7 @@ final class FormVentaUI {
             s.carrito, s.quitar, s.modificar, s.capTipoPrecio, s.tipoPrecio,
             s.capCliente, s.elegirCliente, s.capNombre, s.nombre, s.capRuc, s.ruc, s.capPago, s.pago, s.pagoTexto, s.capMedio, s.medio,
             s.capFecha, s.fecha, s.capObs, s.obs,
-            s.capIva5, s.iva5, s.capIva10, s.iva10, s.capTotIva, s.totIva, s.capTotal, s.total,
+            s.capIva5, s.iva5, s.capIva10, s.iva10, s.capTotIva, s.totIva, s.capTotal, s.total, s.promo,
             s.guardar, s.ticket, s.cancelar,
             tBusqueda, tResultados, tProducto, tCarrito, tCliente, tTotales, cabecera
         };
@@ -550,7 +552,7 @@ final class FormVentaUI {
         s.cancelar.setBounds(rx + hb + 8, row2Y, rw - hb - 8, row2H);
 
         int yT = top + cliH + G;
-        int hT = Math.max(TH + 150, guardarY - G - yT);
+        int hT = Math.max(TH + 150 + (s.promo != null ? 26 : 0), guardarY - G - yT);
         tTotales.setBounds(rx, yT, rw, hT);
         if (s.iva5 == null) {
             // sin IVA (Compras): solo el total, centrado en la tarjeta
@@ -572,6 +574,9 @@ final class FormVentaUI {
             tTotales.lineaY = oy - yT + 68;
             s.capTotal.setBounds(ix, oy + 80, iw, 14);
             s.total.setBounds(ix, oy + 96, iw, 52);
+        }
+        if (s.promo != null) {
+            s.promo.setBounds(ix, yT + hT - 28, iw, 18);
         }
         tTotales.repaint();
     }

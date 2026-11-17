@@ -20,8 +20,10 @@ import java.util.Map;
  */
 final class BalanceGeneralDatos {
 
-    /** Stock a partir del cual un producto se considera "bajo" (la tabla de productos no tiene stock mínimo). */
-    static final double STOCK_BAJO = 5;
+    /** Stock a partir del cual un producto se considera "bajo" (se configura en Parámetros del sistema). */
+    static double umbralStock() {
+        return Parametros.stockMinimo();
+    }
 
     /** Una fila de mercadería agrupada: tipo o marca. */
     static final class Grupo {
@@ -147,11 +149,11 @@ final class BalanceGeneralDatos {
                     sinStock++;
                 } else {
                     conStock++;
-                    if (stock <= STOCK_BAJO) {
+                    if (stock <= umbralStock()) {
                         stockBajo++;
                     }
                 }
-                if (stock <= STOCK_BAJO) {
+                if (stock <= umbralStock()) {
                     Reponer r = new Reponer();
                     r.cod = CajaDatos.texto(rs.getString("cod"));
                     r.nombre = CajaDatos.texto(rs.getString("nomprodu"));

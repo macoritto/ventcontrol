@@ -41,6 +41,19 @@ public class iniciosesion extends javax.swing.JFrame {
 //        menusys1.setBackground(Color.yellow);
         EstiloForm.instalar(); // restilizador automático de todos los diálogos
         initComponents();
+        // nombre de la empresa (parámetros del sistema) en el subtítulo; se lee aparte para no demorar la pantalla
+        new Thread(new Runnable() {
+            public void run() {
+                final String emp = Parametros.empresaNombre();
+                if (emp.length() > 0) {
+                    javax.swing.SwingUtilities.invokeLater(new Runnable() {
+                        public void run() {
+                            jLabelSubtitle.setText(emp + "  -  ingrese sus credenciales para continuar");
+                        }
+                    });
+                }
+            }
+        }).start();
         this.setLocationRelativeTo(null);
         IconoApp.aplicar(this);
     }
@@ -219,10 +232,11 @@ public class iniciosesion extends javax.swing.JFrame {
         }
         idusuario = r.id;
         Sesion.iniciar(idusuario);
+        // varias sucursales (si el parámetro está en SÍ): prepara la base y pregunta en cuál se trabaja
+        Sucursales.alIniciarSesion(this, idusuario);
         // un solo menú para todos: cada usuario ve lo que su rol permite
         menu m = new menu(idusuario);
         m.setVisible(true);
-        m.setTitle("Menú Principal.");
         dispose();
     }
     private void ingresopasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ingresopasswordActionPerformed
@@ -419,8 +433,14 @@ public class iniciosesion extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
+        final boolean configurar = args != null && java.util.Arrays.asList(args).contains("--configurar");
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
+                // primera vez (o la base no responde): pide los datos de conexión y prepara la base
+                if (!AsistenteConexion.asegurar(configurar)) {
+                    System.exit(0);
+                    return;
+                }
                 new iniciosesion().setVisible(true);
             }
         });

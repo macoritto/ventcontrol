@@ -111,27 +111,27 @@ WHERE
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codventa}]]></textFieldExpression>
 			</textField>
-			<staticText>
+			<textField isBlankWhenNull="true">
 				<reportElement x="100" y="36" width="109" height="9" uuid="9f383b6d-e514-4bb2-8c13-511cfa2b782f"/>
 				<textElement>
 					<font size="5" isBold="true" isItalic="true" isUnderline="false"/>
 				</textElement>
-				<text><![CDATA[AQUIDABAN C/ HERNANDARIAS N 1247]]></text>
-			</staticText>
-			<staticText>
+				<textFieldExpression><![CDATA[ventcontrol.Parametros.empresaDireccion()]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="100" y="45" width="108" height="9" uuid="0cf316ef-c58b-48a6-ab72-878f2b93025d"/>
 				<textElement>
 					<font size="5" isBold="true" isItalic="false" isUnderline="false"/>
 				</textElement>
-				<text><![CDATA[TELEF.: 0972 - 828 163 / 0521 20 21 00]]></text>
-			</staticText>
-			<staticText>
+				<textFieldExpression><![CDATA[ventcontrol.Parametros.lineaTelefono()]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="45" width="69" height="12" uuid="583b266a-6fdc-4695-b0de-072db5cfd01c"/>
 				<textElement>
 					<font size="5" isBold="true" isItalic="false" isUnderline="false"/>
 				</textElement>
-				<text><![CDATA[CNEL. OVIEDO - PY]]></text>
-			</staticText>
+				<textFieldExpression><![CDATA[ventcontrol.Parametros.empresaCiudad()]]></textFieldExpression>
+			</textField>
 		</band>
 	</title>
 	<pageHeader>
@@ -286,13 +286,13 @@ WHERE
 			<line>
 				<reportElement x="0" y="4" width="210" height="1" uuid="1b9bcc7e-21c6-48ee-80f4-9bd1fee898ff"/>
 			</line>
-			<staticText>
+			<textField isBlankWhenNull="true">
 				<reportElement x="59" y="25" width="85" height="7" uuid="adfec7d3-b5cf-45aa-9160-0128c6baaa71"/>
 				<textElement>
 					<font fontName="Dialog" size="5" isBold="true"/>
 				</textElement>
-				<text><![CDATA[GRACIAS POR SU PREFERENCIA!!]]></text>
-			</staticText>
+				<textFieldExpression><![CDATA[ventcontrol.Parametros.ticketPie()]]></textFieldExpression>
+			</textField>
 		</band>
 	</summary>
 </jasperReport>

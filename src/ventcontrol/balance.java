@@ -63,7 +63,7 @@ public class balance extends JDialog {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
     private void autonumerar(){
-            String sql="SELECT coalesce (max(cod+1),1) as newid from caja";
+            String sql="SELECT coalesce (max(cod+1),1) as newid from public.caja";
             conectar cc = new conectar();
             Connection cn = cc.conexion(); 
         try
