@@ -76,6 +76,22 @@ Lo que hizo cada vuelta queda en `sync.log`. Necesita Java 8 o más nuevo (el mi
 * El stock exacto no se publica: se muestra "Disponible" o "Agotado".
 * "Pedir por WhatsApp" abre el chat con el producto, el precio y el enlace ya escritos.
 
+## Probarla en tu propia PC (Windows)
+Sirve para ver todo funcionando con tus productos reales antes de contratar el servidor.
+
+1. Instalar **Docker Desktop** (docker.com) y reiniciar la PC si lo pide. Dejarlo abierto.
+2. En la carpeta `deploy`: copiar `.env.example` como `.env` y abrirlo con el Bloc de notas. Comentar con `#` la línea
+   `DOMINIO=www.tu-dominio.com` y quitar el `#` de `DOMINIO=http://localhost` y `SITE_URL=http://localhost`. Completar
+   `DB_PASSWORD` y `SYNC_API_KEY` con cualquier texto (la clave del sincronizador, de 20 caracteres o más), y el nombre y
+   el WhatsApp del negocio.
+3. Abrir PowerShell en esa carpeta (Shift + clic derecho → "Abrir ventana de PowerShell aquí") y correr
+   `docker compose up -d --build`. La primera vez tarda varios minutos.
+4. Configurar el sincronizador como en el paso 3 de arriba, pero con `api.url=http://localhost` y la misma clave, y correr
+   `java -jar ventcontrol-sync.jar --una-vez`.
+5. Abrir **http://localhost** en el navegador.
+
+Para apagarlo: `docker compose down`. Si el puerto 80 está ocupado por otro programa, Docker lo avisa al arrancar.
+
 ## Desarrollo en tu PC (sin servidor)
 * **Web:** `cd web && npm install && npm run dev` (necesita Node 22). Variables en `web/.env.example`.
 * **API:** `cd api && mvn spring-boot:run` con una base Postgres local (`DB_URL`, `DB_USER`, `DB_PASSWORD`, `SYNC_API_KEY`).

@@ -35,7 +35,7 @@ services:
       - api
     environment:
       API_URL: http://api:8080
-      SITE_URL: https://${DOMINIO:?falta DOMINIO en .env}
+      SITE_URL: ${SITE_URL:-https://${DOMINIO:?falta DOMINIO en .env}}
       SITE_NAME: ${SITE_NAME:-Mi Negocio}
       SITE_TAGLINE: ${SITE_TAGLINE:-}
       WHATSAPP: ${WHATSAPP:-}

@@ -78,6 +78,7 @@ final class Permisos {
         p(g, "productos.modificar", "Modificar productos");
         p(g, "productos.eliminar", "Eliminar productos");
         p(g, "productos.promociones", "Crear y administrar promociones y combos");
+        p(g, "productos.logos", "Cargar logos de marcas (se muestran en la web)");
         g = "Vendedores";
         p(g, "vendedores.ver", "Ver vendedores");
         p(g, "vendedores.crear", "Registrar vendedores");

@@ -1280,6 +1280,7 @@ public class menu extends javax.swing.JFrame {
         {"impresoras", "sistema.impresoras"},
         {"parámetros del sistema", "sistema.parametros"},
         {"promociones y combos", "productos.promociones"},
+        {"logos de marcas", "productos.logos"},
         {"transferencias entre sucursales", "sucursales.transferir"},
         {"administrar sucursales", "sucursales.admin"},
         {"informes de productos", "informes.productos"},
@@ -1478,6 +1479,18 @@ public class menu extends javax.swing.JFrame {
             jMenu2.insert(promo, pos + 1);
         } else {
             jMenu2.add(promo);
+        }
+        javax.swing.JMenuItem logosMarcas = new javax.swing.JMenuItem("Logos de marcas");
+        EstiloMenu.item(logosMarcas);
+        logosMarcas.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                LogosMarcasAdmin.mostrar(menu.this);
+            }
+        });
+        if (pos >= 0) {
+            jMenu2.insert(logosMarcas, pos + 2);
+        } else {
+            jMenu2.add(logosMarcas);
         }
         javax.swing.JMenuItem inf = new javax.swing.JMenuItem("Informes de productos");
         EstiloMenu.item(inf);

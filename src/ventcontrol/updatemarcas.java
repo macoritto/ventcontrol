@@ -36,6 +36,7 @@ public class updatemarcas extends JDialog {
         this.codid = codigo;     
         nombre.setDocument(new solomayusculas());
         cargar(codigo);
+        MarcaLogoEditor.instalar(this, cod, 30, 185);   // logo de la marca (se publica en la web)
          this.setTitle("Marca Seleccionada");         
     }
     void limpiar(){
