@@ -39,6 +39,8 @@ public class vueltocredito extends JDialog {
     String medio = TurnoCaja.EFECTIVO;
     /** Cuenta bancaria donde entró la entrega (solo si el medio no es efectivo). */
     Integer cuentaId = null;
+    /** Si la entrega se dividió en varios medios: las partes (y medio = Mixto); si no, null. */
+    List<MediosCobro.Parte> partes = null;
 
     private final long total;
     private final DecimalFormat fmt = new DecimalFormat("###,###");
@@ -49,6 +51,8 @@ public class vueltocredito extends JDialog {
     private final JLabel lblCuenta = UiCaja.caption("CUENTA EN LA QUE ENTRA LA ENTREGA");
     private final JLabel lblNota = new JLabel(" ");
     private final JComboBox comboCuenta = new JComboBox();
+    private final JButton btnDividir = new JButton("Dividir la entrega en varios medios…");
+    private final JLabel lblDividida = new JLabel(" ");
     private final com.toedter.calendar.JDateChooser calendar = new com.toedter.calendar.JDateChooser();
     private List<BancoDb.Cuenta> cuentas;
     private JButton btnConfirmar;
@@ -117,6 +121,22 @@ public class vueltocredito extends JDialog {
         cuerpo.add(lblMedio);
         cuerpo.add(Box.createVerticalStrut(4));
         cuerpo.add(selector);
+        cuerpo.add(Box.createVerticalStrut(6));
+        EstiloUI.botonSecundario(btnDividir);
+        btnDividir.setFocusable(false);
+        btnDividir.setAlignmentX(0f);
+        btnDividir.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        btnDividir.setPreferredSize(new Dimension(300, 36));
+        btnDividir.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                dividirEntrega();
+            }
+        });
+        cuerpo.add(btnDividir);
+        lblDividida.setFont(EstiloUI.fuente(Font.BOLD, 13));
+        lblDividida.setForeground(UiCaja.VERDE);
+        lblDividida.setAlignmentX(0f);
+        cuerpo.add(lblDividida);
         cuerpo.add(Box.createVerticalStrut(8));
         lblCuenta.setAlignmentX(0f);
         EstiloUI.combo(comboCuenta);
@@ -307,8 +327,23 @@ public class vueltocredito extends JDialog {
     private void actualizar() {
         long entrega = UiCaja.valor(campoEntrega);
         boolean hay = entrega > 0;
-        lblMedio.setVisible(hay);
-        selector.setVisible(hay);
+        if (partes != null) {
+            // si se cambió la entrega después de dividirla, las partes ya no sirven
+            long suma = 0;
+            for (MediosCobro.Parte p : partes) {
+                suma += p.monto;
+            }
+            if (suma != entrega) {
+                partes = null;
+            }
+        }
+        boolean dividida = partes != null;
+        lblMedio.setVisible(hay && !dividida);
+        selector.setVisible(hay && !dividida);
+        btnDividir.setVisible(hay && entrega < total);
+        btnDividir.setText(dividida ? "Cambiar el reparto de la entrega…" : "Dividir la entrega en varios medios…");
+        lblDividida.setVisible(dividida);
+        lblDividida.setText(dividida ? "Entrega: " + MediosCobro.detalle(partes) : " ");
         long saldo = total - entrega;
         lblSaldo.setText("Gs. " + fmt.format(saldo < 0 ? 0 : saldo));
         lblSaldo.setForeground(entrega >= total ? UiCaja.ROJO : UiCaja.NARANJA);
@@ -344,7 +379,7 @@ public class vueltocredito extends JDialog {
     private void actualizarCuentas() {
         long entrega = UiCaja.valor(campoEntrega);
         String m = selector.medio();
-        boolean banco = entrega > 0 && !TurnoCaja.EFECTIVO.equals(m);
+        boolean banco = entrega > 0 && partes == null && !TurnoCaja.EFECTIVO.equals(m);
         lblCuenta.setVisible(banco);
         comboCuenta.setVisible(banco);
         lblNota.setVisible(banco || entrega >= total);
@@ -376,6 +411,19 @@ public class vueltocredito extends JDialog {
         repaint();
     }
 
+    /** Reparte la entrega entre varios medios (ej. efectivo y transferencia) en una ventana aparte. */
+    private void dividirEntrega() {
+        long entrega = UiCaja.valor(campoEntrega);
+        if (entrega <= 0 || entrega >= total) {
+            return;
+        }
+        List<MediosCobro.Parte> p = CobroMixto.pedir(this, entrega, "Entrega del crédito", "Reparta la entrega entre varios medios de pago");
+        if (p != null) {
+            partes = p;
+            actualizar();
+        }
+    }
+
     private void confirmar() {
         long entrega = UiCaja.valor(campoEntrega);
         if (calendar.getDate() == null) {
@@ -390,7 +438,9 @@ public class vueltocredito extends JDialog {
         }
         medio = TurnoCaja.EFECTIVO;
         cuentaId = null;
-        if (entrega > 0) {
+        if (entrega > 0 && partes != null) {
+            medio = MediosCobro.MIXTO;
+        } else if (entrega > 0) {
             medio = selector.medio();
             if (!TurnoCaja.EFECTIVO.equals(medio)) {
                 BancoDb.Cuenta c = (BancoDb.Cuenta) comboCuenta.getSelectedItem();

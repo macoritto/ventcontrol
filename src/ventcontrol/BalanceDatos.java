@@ -303,8 +303,18 @@ final class BalanceDatos {
             PreparedStatement p2 = null;
             ResultSet r2 = null;
             try {
-                p2 = preparar(cn, "SELECT CASE WHEN v.estado = 'Contado' THEN coalesce(nullif(trim(v.medio_pago), ''), 'Efectivo') ELSE '" + CREDITO + "' END AS medio, "
-                        + "sum(" + n("v.total") + ") AS total, count(*) AS n FROM venta v WHERE v.fecha::date BETWEEN ?::date AND ?::date GROUP BY 1 ORDER BY 2 DESC", desde, hasta);
+                MediosCobro.asegurarEsquema();
+                // las ventas cobradas con varios medios se reparten por medio según sus partes
+                p2 = cn.prepareStatement("SELECT medio, sum(total) AS total, count(*) AS n FROM ("
+                        + "SELECT CASE WHEN v.estado = 'Contado' THEN coalesce(nullif(trim(v.medio_pago), ''), 'Efectivo') ELSE '" + CREDITO + "' END AS medio, "
+                        + n("v.total") + " AS total FROM venta v WHERE v.fecha::date BETWEEN ?::date AND ?::date "
+                        + "AND NOT (v.estado = 'Contado' AND trim(coalesce(v.medio_pago, '')) = '" + MediosCobro.MIXTO + "') "
+                        + "UNION ALL SELECT vp.medio, vp.monto FROM venta_cobro_medio vp JOIN venta v ON v.codventa::text = vp.codventa "
+                        + "WHERE v.estado = 'Contado' AND v.fecha::date BETWEEN ?::date AND ?::date) x GROUP BY 1 ORDER BY 2 DESC");
+                p2.setString(1, iso(desde));
+                p2.setString(2, iso(hasta));
+                p2.setString(3, iso(desde));
+                p2.setString(4, iso(hasta));
                 r2 = p2.executeQuery();
                 while (r2.next()) {
                     porMedio.put(r2.getString("medio"), new long[]{num(r2.getString("total")), r2.getLong("n")});

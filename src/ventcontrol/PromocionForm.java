@@ -57,8 +57,8 @@ final class PromocionForm extends JDialog {
     private final JTextField nombre = new JTextField();
     private final JComboBox tipo = new JComboBox(NOMBRES);
     private final JPanel reglas = new JPanel(new CardLayout());
-    private final JTextField desde = new JTextField();
-    private final JTextField hasta = new JTextField();
+    private final com.toedter.calendar.JDateChooser desde = new com.toedter.calendar.JDateChooser();
+    private final com.toedter.calendar.JDateChooser hasta = new com.toedter.calendar.JDateChooser();
     private final JCheckBox activa = new JCheckBox("Promoción activa");
     private final JLabel estado = new JLabel(" ");
 
@@ -75,6 +75,20 @@ final class PromocionForm extends JDialog {
     private final JLabel notaPorc = new JLabel(" ");
     private final JLabel notaPrecio = new JLabel(" ");
 
+    // porcentaje de descuento: varios productos con el mismo porcentaje y vigencia
+    private final DefaultTableModel porcModelo = new DefaultTableModel(null, new String[]{"Producto", "Precio normal", "Con descuento"}) {
+        @Override
+        public boolean isCellEditable(int r, int c) {
+            return false;
+        }
+    };
+    private final JTable porcTabla = new JTable(porcModelo);
+    private final java.util.List<ProductoPicker.Elegido> porcItems = new java.util.ArrayList<ProductoPicker.Elegido>();
+    /** Id de la promoción ya guardada de cada producto de la lista (0 = producto nuevo). */
+    private final java.util.List<Integer> porcIds = new java.util.ArrayList<Integer>();
+    /** Promociones de % ya guardadas que se editan juntas (mismo nombre, porcentaje y vigencia). */
+    private final java.util.List<Promociones.Promo> grupo;
+
     // combo
     private final DefaultTableModel itemsModelo = new DefaultTableModel(null, new String[]{"Producto", "Cantidad", "Precio normal"}) {
         @Override
@@ -90,20 +104,30 @@ final class PromocionForm extends JDialog {
 
     /** Abre el formulario; devuelve true si se guardó. {@code p} null = promoción nueva. */
     static boolean mostrar(Component padre, Promociones.Promo p, String usuario) {
-        PromocionForm f = new PromocionForm(UiCaja.ventana(padre), p, usuario, null);
+        PromocionForm f = new PromocionForm(UiCaja.ventana(padre), p, usuario, null,
+                p != null && p.id > 0 && Promociones.PORC.equals(p.tipo) ? java.util.Collections.singletonList(p) : null);
+        f.setVisible(true);
+        return f.guardada;
+    }
+
+    /** Modifica juntas varias promociones de % que comparten nombre, porcentaje y vigencia (una por producto). */
+    static boolean mostrarGrupo(Component padre, java.util.List<Promociones.Promo> grupo, String usuario) {
+        PromocionForm f = new PromocionForm(UiCaja.ventana(padre), grupo.get(0), usuario, null, grupo);
         f.setVisible(true);
         return f.guardada;
     }
 
     /** Promoción nueva con el producto ya elegido (desde los informes). */
     static boolean nuevaParaProducto(Component padre, ProductoPicker.Elegido prod, String usuario) {
-        PromocionForm f = new PromocionForm(UiCaja.ventana(padre), null, usuario, prod);
+        PromocionForm f = new PromocionForm(UiCaja.ventana(padre), null, usuario, prod, null);
         f.setVisible(true);
         return f.guardada;
     }
 
-    private PromocionForm(Window dueno, Promociones.Promo p, String usuario, ProductoPicker.Elegido prod) {
+    private PromocionForm(Window dueno, Promociones.Promo p, String usuario, ProductoPicker.Elegido prod,
+            java.util.List<Promociones.Promo> grupo) {
         super(dueno, p == null ? "Nueva promoción" : "Modificar promoción", ModalityType.APPLICATION_MODAL);
+        this.grupo = grupo;
         this.promo = p == null ? new Promociones.Promo() : p;
         this.usuario = usuario;
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
@@ -158,21 +182,19 @@ final class PromocionForm extends JDialog {
         v.fill = GridBagConstraints.HORIZONTAL;
         v.insets = new Insets(0, 0, 2, 12);
         v.gridx = 0;
-        vig.add(UiCaja.caption("DESDE (dd/mm/aaaa, opcional)"), v);
+        vig.add(UiCaja.caption("DESDE (opcional)"), v);
         v.gridx = 1;
-        vig.add(UiCaja.caption("HASTA (dd/mm/aaaa, opcional)"), v);
+        vig.add(UiCaja.caption("HASTA (opcional)"), v);
         v.gridx = 2;
         v.weightx = 0;
         vig.add(new JLabel(" "), v);
         v.gridy = 1;
         v.gridx = 0;
         v.weightx = 1;
-        EstiloUI.campo(desde);
-        desde.setPreferredSize(new Dimension(100, 36));
+        estilarCalendario(desde);
         vig.add(desde, v);
         v.gridx = 1;
-        EstiloUI.campo(hasta);
-        hasta.setPreferredSize(new Dimension(100, 36));
+        estilarCalendario(hasta);
         vig.add(hasta, v);
         v.gridx = 2;
         v.weightx = 0;
@@ -262,9 +284,24 @@ final class PromocionForm extends JDialog {
         });
 
         cargar(prod);
-        setPreferredSize(new Dimension(700, 700));
+        // el tamaño sale del contenido (con letra grande o pantalla escalada necesita más alto); nunca menos que 700 x 780
         pack();
+        Dimension natural = getSize();
+        setSize(Math.max(natural.width, 700), Math.max(natural.height + 20, 780));
+        setMinimumSize(new Dimension(700, 780));
         setLocationRelativeTo(dueno);
+    }
+
+    /** Selector de fecha con calendario (el campo también acepta escribir dd/mm/aaaa). */
+    private static void estilarCalendario(com.toedter.calendar.JDateChooser c) {
+        c.setDateFormatString("dd/MM/yyyy");
+        JComponent ed = c.getDateEditor().getUiComponent();
+        if (ed instanceof JTextField) {
+            EstiloUI.campo((JTextField) ed);
+        }
+        c.setBorder(null);
+        EstiloUI.botonSecundario(c.getCalendarButton());
+        c.setPreferredSize(new Dimension(100, 36));
     }
 
     // ------------------------------------------------------------------ tarjetas
@@ -368,19 +405,77 @@ final class PromocionForm extends JDialog {
         JPanel p = tarjeta();
         GridBagConstraints c = gc(0, 0, 1);
         c.gridwidth = 3;
-        p.add(UiCaja.caption("PRODUCTO"), c);
+        p.add(UiCaja.caption("PRODUCTOS DE LA PROMOCIÓN (todos con el mismo descuento)"), c);
+        JScrollPane sp = new JScrollPane(porcTabla);
+        EstiloUI.tabla(porcTabla, sp);
+        EstiloUI.derecha(porcTabla, 1, 2);
+        porcTabla.setRowHeight(28);
+        porcTabla.getColumnModel().getColumn(0).setPreferredWidth(300);
+        porcTabla.getColumnModel().getColumn(1).setPreferredWidth(100);
+        porcTabla.getColumnModel().getColumn(2).setPreferredWidth(110);
+        sp.setPreferredSize(new Dimension(100, 150));
+        sp.setMinimumSize(new Dimension(100, 150));
         c = gc(0, 1, 1);
         c.gridwidth = 3;
-        p.add(filaProducto(1), c);
-        p.add(UiCaja.caption("DESCUENTO (%)"), gc(0, 2, 0));
+        c.fill = GridBagConstraints.BOTH;
+        c.weighty = 1;
+        p.add(sp, c);
+        JPanel bot = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        bot.setOpaque(false);
+        bot.setMinimumSize(new Dimension(100, 40));
+        JButton agregar = new JButton("Agregar productos…");
+        EstiloUI.botonSecundario(agregar);
+        agregar.setPreferredSize(new Dimension(180, 34));
+        agregar.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                java.util.List<String> ya = new java.util.ArrayList<String>();
+                for (ProductoPicker.Elegido x : porcItems) {
+                    ya.add(x.cod);
+                }
+                for (ProductoPicker.Elegido x : ProductoPicker.elegirVarios(PromocionForm.this, "Agregar productos a la promoción", ya)) {
+                    agregarPorc(x, 0);
+                }
+                refrescarNotas();
+            }
+        });
+        JButton quitar = new JButton("Quitar");
+        EstiloUI.botonSecundario(quitar);
+        quitar.setPreferredSize(new Dimension(90, 34));
+        quitar.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                int[] sel = porcTabla.getSelectedRows();
+                for (int k = sel.length - 1; k >= 0; k--) {
+                    porcItems.remove(sel[k]);
+                    porcIds.remove(sel[k]);
+                    porcModelo.removeRow(sel[k]);
+                }
+                refrescarNotas();
+            }
+        });
+        bot.add(agregar);
+        bot.add(quitar);
+        c = gc(0, 2, 1);
+        c.gridwidth = 3;
+        p.add(bot, c);
+        p.add(UiCaja.caption("DESCUENTO (%)"), gc(0, 3, 0));
         estiloSpinner(porcentaje, 110);
-        p.add(porcentaje, gc(0, 3, 0));
-        c = gc(1, 3, 1);
+        p.add(porcentaje, gc(0, 4, 0));
+        c = gc(1, 4, 1);
         c.gridwidth = 2;
         nota(notaPorc);
         p.add(notaPorc, c);
-        relleno(p, 4);
         return p;
+    }
+
+    private void agregarPorc(ProductoPicker.Elegido e, int id) {
+        for (ProductoPicker.Elegido x : porcItems) {
+            if (x.cod.equals(e.cod)) {
+                return;
+            }
+        }
+        porcItems.add(e);
+        porcIds.add(Integer.valueOf(id));
+        porcModelo.addRow(new Object[]{e.nombre, MILES.format(e.precio), ""});
     }
 
     private JPanel tarjetaPrecio() {
@@ -418,6 +513,7 @@ final class PromocionForm extends JDialog {
         itemsTabla.getColumnModel().getColumn(1).setPreferredWidth(70);
         itemsTabla.getColumnModel().getColumn(2).setPreferredWidth(110);
         sp.setPreferredSize(new Dimension(100, 130));
+        sp.setMinimumSize(new Dimension(100, 130));
         c = gc(0, 1, 1);
         c.gridwidth = 3;
         c.fill = GridBagConstraints.BOTH;
@@ -501,7 +597,12 @@ final class PromocionForm extends JDialog {
             notaNxm.setText("Ej.: llevando " + m + " se descuentan " + (m - n) + " (cliente paga " + n + ").");
         }
         double pc = ((Number) porcentaje.getValue()).doubleValue();
-        notaPorc.setText(prodPrecio > 0 ? "Precio con descuento: Gs. " + MILES.format(Math.round(prodPrecio * (1 - pc / 100.0))) : " ");
+        for (int r = 0; r < porcItems.size() && r < porcModelo.getRowCount(); r++) {
+            long pr = porcItems.get(r).precio;
+            porcModelo.setValueAt(pr > 0 ? MILES.format(pr - Math.round(pr * pc / 100.0)) : "", r, 2);
+        }
+        notaPorc.setText(porcItems.isEmpty() ? "Agregue los productos que entran en la promoción."
+                : porcItems.size() + " producto(s) con " + Promociones.quitarCero(pc) + "% de descuento.");
         int q = ((Number) cantMin.getValue()).intValue();
         long pp = UiCaja.valor(precioPaquete);
         if (prodPrecio > 0 && pp > 0) {
@@ -540,10 +641,10 @@ final class PromocionForm extends JDialog {
         tipo.setSelectedIndex(idx);
         ((CardLayout) reglas.getLayout()).show(reglas, TIPOS[idx]);
         if (p.desde != null) {
-            desde.setText(FECHA.format(p.desde));
+            desde.setDate(p.desde);
         }
         if (p.hasta != null) {
-            hasta.setText(FECHA.format(p.hasta));
+            hasta.setDate(p.hasta);
         }
         lleva.setValue(Integer.valueOf(Math.max(2, p.lleva)));
         paga.setValue(Integer.valueOf(Math.max(1, p.paga)));
@@ -560,10 +661,20 @@ final class PromocionForm extends JDialog {
                 agregarItem(it.cod, it.nombre.length() > 0 ? it.nombre : it.cod, it.cantidad, precioDe(it.cod));
             }
         }
+        if (grupo != null) {
+            for (Promociones.Promo g : grupo) {
+                ProductoPicker.Elegido e = new ProductoPicker.Elegido();
+                e.cod = g.cod;
+                e.nombre = g.codNombre.length() > 0 ? g.codNombre : g.cod;
+                e.precio = precioDe(g.cod);
+                agregarPorc(e, g.id);
+            }
+        }
         if (p.cod.length() > 0) {
             ponerProducto(p.cod, p.codNombre, precioDe(p.cod));
         } else if (prod != null) {
             ponerProducto(prod.cod, prod.nombre, prod.precio);
+            agregarPorc(prod, 0);
             if (p.id <= 0) {
                 nombre.setText("Promo " + prod.nombre);
             }
@@ -600,16 +711,17 @@ final class PromocionForm extends JDialog {
         }
     }
 
-    private java.sql.Date fecha(JTextField f, String nom) throws ParseException {
-        String t = f.getText().trim();
+    private java.sql.Date fecha(com.toedter.calendar.JDateChooser c, String nom) throws ParseException {
+        JComponent ed = c.getDateEditor().getUiComponent();
+        String t = ed instanceof JTextField ? ((JTextField) ed).getText().trim() : "";
         if (t.length() == 0) {
             return null;
         }
-        try {
-            return new java.sql.Date(FECHA.parse(t).getTime());
-        } catch (ParseException ex) {
-            throw new ParseException("La fecha \"" + nom + "\" no es válida (use dd/mm/aaaa).", 0);
+        java.util.Date d = c.getDate();
+        if (d == null) {
+            throw new ParseException("La fecha \"" + nom + "\" no es válida (elíjala en el calendario o escriba dd/mm/aaaa).", 0);
         }
+        return new java.sql.Date(d.getTime());
     }
 
     private void guardar() {
@@ -660,7 +772,19 @@ final class PromocionForm extends JDialog {
             }
             p.precio = pc;
             p.items.addAll(items);
+        } else if (Promociones.PORC.equals(tp)) {
+            if (porcItems.isEmpty()) {
+                estado.setText("Agregue al menos un producto a la promoción.");
+                return;
+            }
+            p.porcentaje = ((Number) porcentaje.getValue()).doubleValue();
+            guardarPorcentaje(p);
+            return;
         } else {
+            if (grupo != null && grupo.size() > 1) {
+                estado.setText("Esta promoción tiene varios productos: para cambiar el tipo cree una promoción nueva.");
+                return;
+            }
             if (prodCod.length() == 0) {
                 estado.setText("Elija el producto de la promoción.");
                 return;
@@ -674,8 +798,6 @@ final class PromocionForm extends JDialog {
                     estado.setText("\"Y paga\" debe ser menor que \"El cliente lleva\".");
                     return;
                 }
-            } else if (Promociones.PORC.equals(tp)) {
-                p.porcentaje = ((Number) porcentaje.getValue()).doubleValue();
             } else {
                 p.cantMin = ((Number) cantMin.getValue()).intValue();
                 p.precio = UiCaja.valor(precioPaquete);
@@ -691,6 +813,39 @@ final class PromocionForm extends JDialog {
         }
         try {
             Promociones.guardar(p, usuario);
+            guardada = true;
+            dispose();
+        } catch (SQLException ex) {
+            estado.setText("No se pudo guardar: " + ex.getMessage());
+        }
+    }
+
+    /** Guarda una promoción de % por cada producto de la lista (misma regla y vigencia) y borra las de productos quitados. */
+    private void guardarPorcentaje(Promociones.Promo base) {
+        try {
+            java.util.Set<Integer> conservadas = new java.util.HashSet<Integer>();
+            for (int i = 0; i < porcItems.size(); i++) {
+                ProductoPicker.Elegido e = porcItems.get(i);
+                Promociones.Promo q = new Promociones.Promo();
+                q.id = porcIds.get(i).intValue();
+                q.nombre = base.nombre;
+                q.tipo = Promociones.PORC;
+                q.activa = base.activa;
+                q.desde = base.desde;
+                q.hasta = base.hasta;
+                q.porcentaje = base.porcentaje;
+                q.cod = e.cod;
+                q.codNombre = e.nombre;
+                Promociones.guardar(q, usuario);
+                conservadas.add(Integer.valueOf(q.id));
+            }
+            if (grupo != null) {
+                for (Promociones.Promo g : grupo) {
+                    if (!conservadas.contains(Integer.valueOf(g.id))) {
+                        Promociones.eliminar(g.id);
+                    }
+                }
+            }
             guardada = true;
             dispose();
         } catch (SQLException ex) {

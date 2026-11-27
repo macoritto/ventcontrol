@@ -53,6 +53,7 @@ final class ParametrosDialog extends JDialog {
     private final Map<String, JTextField> campos = new LinkedHashMap<String, JTextField>();
     private final JComboBox comboDecimales = new JComboBox(new Object[]{"0", "1", "2", "3", "4"});
     private final JComboBox comboSucursales = new JComboBox(new Object[]{"NO", "SÍ"});
+    private final JComboBox comboComisiones = new JComboBox(new Object[]{"NO", "SÍ"});
     private final JLabel vistaLogo = new JLabel("Sin logo", SwingConstants.CENTER);
     private final JLabel lblEstado = new JLabel(" ");
     private final JButton btnQuitarLogo = new JButton("Quitar logo");
@@ -158,6 +159,18 @@ final class ParametrosDialog extends JDialog {
                 JPanel envuelto = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
                 envuelto.setOpaque(false);
                 envuelto.add(comboDecimales);
+                p.add(envuelto, c);
+            } else if (Parametros.TALLER_COMISIONES.equals(d.clave)) {
+                EstiloUI.combo(comboComisiones);
+                comboComisiones.setPreferredSize(new Dimension(90, 34));
+                comboComisiones.setSelectedItem("SI".equalsIgnoreCase(Parametros.getEmpresa(d.clave).trim())
+                        || "SÍ".equalsIgnoreCase(Parametros.getEmpresa(d.clave).trim()) ? "SÍ" : "NO");
+                JPanel envuelto = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+                envuelto.setOpaque(false);
+                envuelto.add(comboComisiones);
+                JLabel nota = new JLabel("Si es SÍ, cada empleado cobra un % de la mano de obra de las órdenes cobradas.");
+                nota.setForeground(EstiloUI.MUTED);
+                envuelto.add(nota);
                 p.add(envuelto, c);
             } else if (Parametros.SUCURSALES_MANEJA.equals(d.clave)) {
                 EstiloUI.combo(comboSucursales);
@@ -478,6 +491,8 @@ final class ParametrosDialog extends JDialog {
         for (String clave : Parametros.claves()) {
             if (Parametros.MONEDA_DECIMALES.equals(clave)) {
                 valores.put(clave, String.valueOf(comboDecimales.getSelectedItem()));
+            } else if (Parametros.TALLER_COMISIONES.equals(clave)) {
+                valores.put(clave, "SÍ".equals(comboComisiones.getSelectedItem()) ? "SI" : "NO");
             } else if (Parametros.SUCURSALES_MANEJA.equals(clave)) {
                 valores.put(clave, "SÍ".equals(comboSucursales.getSelectedItem()) ? "SI" : "NO");
             } else if (campos.containsKey(clave)) {

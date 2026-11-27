@@ -52,6 +52,8 @@ final class ProductoBaja {
         } catch (SQLException e) {
             System.err.println("Imagenes: no se pudo preparar la tabla de fotos: " + e.getMessage());
         }
+        // ofertas: la vista web publica el % de la promoción de descuento vigente de cada producto
+        boolean conOfertas = Promociones.asegurarEsquema() == null;
         Connection cn = new conectar().conexion();
         try {
             cn.setAutoCommit(false);
@@ -64,11 +66,17 @@ final class ProductoBaja {
                     + "SELECT p.codprodu AS codigo, p.nomprodu AS nombre, p.descrip AS descripcion, p.venta AS precio, "
                     + "p.stock AS stock, p.unidad_medida AS unidad, p.estante AS codigo_barras, p.imagen AS imagen, "
                     + "m.nombre AS marca, t.nombre AS tipo"
-                    + (conFotos ? ", pi.hash AS imagen_hash " : " ")
+                    + (conFotos ? ", pi.hash AS imagen_hash" : "")
+                    + (conOfertas ? ", po.pct AS oferta_pct, po.hasta AS oferta_hasta " : " ")
                     + "FROM public.producto p "
                     + "LEFT JOIN public.marca m ON m.id_marca = p.marca "
                     + "LEFT JOIN public.tipo t ON t.id = p.tipo_id "
                     + (conFotos ? "LEFT JOIN public.producto_imagen pi ON pi.nombre = p.imagen " : "")
+                    + (conOfertas ? "LEFT JOIN (SELECT producto_cod, max(porcentaje) AS pct, "
+                    + "(array_agg(hasta ORDER BY porcentaje DESC, hasta DESC NULLS FIRST))[1] AS hasta "
+                    + "FROM public.promocion WHERE activa AND tipo = 'PORC' AND porcentaje > 0 AND porcentaje < 100 "
+                    + "AND (desde IS NULL OR desde <= CURRENT_DATE) AND (hasta IS NULL OR hasta >= CURRENT_DATE) "
+                    + "GROUP BY producto_cod) po ON po.producto_cod = CAST(p.codprodu AS TEXT) " : "")
                     + "WHERE p.activo AND p.publicar_web");
             st.close();
             cn.commit();

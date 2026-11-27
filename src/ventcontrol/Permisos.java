@@ -118,6 +118,13 @@ final class Permisos {
         g = "Sucursales";
         p(g, "sucursales.admin", "Administrar sucursales y sus usuarios");
         p(g, "sucursales.transferir", "Transferir mercadería entre sucursales");
+        g = "Pedidos web";
+        p(g, "pedidos_web.ver", "Ver los pedidos de la tienda online, recibir avisos y marcarlos como preparados, enviados o entregados");
+        p(g, "pedidos_web.configurar", "Configurar la conexión con la tienda online");
+        g = "Taller y gomería";
+        p(g, "taller.ordenes", "Órdenes de trabajo: abrirlas, cargar servicios y repuestos y cobrarlas en caja");
+        p(g, "taller.empleados", "Administrar los empleados del taller (salario y comisión)");
+        p(g, "taller.ver_comisiones", "Ver y pagar las comisiones de mecánicos y gomeros");
         g = "Sistema";
         p(g, "sistema.usuarios", "Administrar usuarios");
         p(g, "sistema.roles", "Administrar roles y permisos");

@@ -827,7 +827,7 @@ private int actualizarCostos(){
             sel.close();
             if(distinto){
                 PreparedStatement upd = cn.prepareStatement("UPDATE producto SET costo=? WHERE CAST(codprodu AS TEXT)=?");
-                upd.setString(1, Long.toString(nuevo));
+                upd.setLong(1, nuevo);
                 upd.setString(2, codigoProd);
                 cambiados += upd.executeUpdate() > 0 ? 1 : 0;
                 upd.close();

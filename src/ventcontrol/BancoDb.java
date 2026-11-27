@@ -218,7 +218,11 @@ final class BancoDb {
                 "SELECT cuenta_id, SUM(CASE WHEN total::text ~ " + NUM + " THEN trim(total::text)::numeric ELSE 0 END) FROM venta "
                 + "WHERE estado = 'Contado' AND cuenta_id IS NOT NULL GROUP BY cuenta_id",
                 "SELECT cuenta_id, SUM(CASE WHEN monto::text ~ " + NUM + " THEN trim(monto::text)::numeric ELSE 0 END) FROM pago "
-                + "WHERE cuenta_id IS NOT NULL GROUP BY cuenta_id"};
+                + "WHERE cuenta_id IS NOT NULL GROUP BY cuenta_id",
+                // ventas al contado cobradas con varios medios: la parte que entró a cada cuenta
+                "SELECT vp.cuenta_id, SUM(vp.monto) FROM venta_cobro_medio vp JOIN venta v ON v.codventa::text = vp.codventa "
+                + "WHERE v.estado = 'Contado' AND vp.cuenta_id IS NOT NULL GROUP BY vp.cuenta_id"};
+            MediosCobro.asegurarEsquema();
             for (String sql : fuentes) {
                 Statement st = cn.createStatement();
                 ResultSet rs = st.executeQuery(sql);
@@ -313,12 +317,21 @@ final class BancoDb {
         Connection cn = conexion();
         try {
             String filtro = cuentaId > 0 ? " AND x.cuenta_id = ?" : "";
+            String filtroParte = cuentaId > 0 ? " AND vp.cuenta_id = ?" : "";
+            MediosCobro.asegurarEsquema();
             String sql = "SELECT 'Venta ' || x.codventa::text AS origen, x.fecha, COALESCE(x.entregado::text, '') AS hora, x.total::text AS monto, COALESCE(x.medio_pago, '') AS medio, "
                     + "TRIM(COALESCE(cl.nombre, '') || ' ' || COALESCE(cl.apellido, '')) AS detalle, COALESCE(u.usuario, '') AS cajero, "
                     + "COALESCE(bc.nombre, '') AS cuenta, x.codventa::text AS orden "
                     + "FROM venta x LEFT JOIN cliente cl ON x.cliente_id = cl.id LEFT JOIN usuario u ON u.id::text = x.usuario_id::text "
                     + "LEFT JOIN banco_cuenta bc ON bc.id = x.cuenta_id "
                     + "WHERE x.estado = 'Contado' AND x.cuenta_id IS NOT NULL AND x.fecha BETWEEN ? AND ?" + filtro
+                    + " UNION ALL "
+                    + "SELECT 'Venta ' || x.codventa::text, x.fecha, COALESCE(x.entregado::text, ''), vp.monto::text, vp.medio, "
+                    + "TRIM(COALESCE(cl.nombre, '') || ' ' || COALESCE(cl.apellido, '')), COALESCE(u.usuario, ''), "
+                    + "COALESCE(bc.nombre, ''), x.codventa::text "
+                    + "FROM venta_cobro_medio vp JOIN venta x ON x.codventa::text = vp.codventa LEFT JOIN cliente cl ON x.cliente_id = cl.id "
+                    + "LEFT JOIN usuario u ON u.id::text = x.usuario_id::text LEFT JOIN banco_cuenta bc ON bc.id = vp.cuenta_id "
+                    + "WHERE x.estado = 'Contado' AND vp.cuenta_id IS NOT NULL AND x.fecha BETWEEN ? AND ?" + filtroParte
                     + " UNION ALL "
                     + "SELECT 'Cobro ' || x.idpago, x.fecha, ''::text, x.monto::text, COALESCE(x.medio_pago, ''), COALESCE(x.descripcion::text, ''), "
                     + "COALESCE(u.usuario, ''), COALESCE(bc.nombre, ''), x.idpago::text "
@@ -327,7 +340,7 @@ final class BancoDb {
                     + " ORDER BY 2, 3, 9";
             PreparedStatement ps = cn.prepareStatement(sql);
             int i = 1;
-            for (int k = 0; k < 2; k++) {
+            for (int k = 0; k < 3; k++) {
                 ps.setDate(i++, new java.sql.Date(desde.getTime()));
                 ps.setDate(i++, new java.sql.Date(hasta.getTime()));
                 if (cuentaId > 0) {
@@ -374,7 +387,10 @@ final class BancoDb {
             long total = 0;
             String[] sqls = {
                 "SELECT COALESCE(SUM(CASE WHEN total::text ~ " + NUM + " THEN trim(total::text)::numeric ELSE 0 END), 0) FROM venta WHERE estado = 'Contado' AND fecha < ?" + filtro,
-                "SELECT COALESCE(SUM(CASE WHEN monto::text ~ " + NUM + " THEN trim(monto::text)::numeric ELSE 0 END), 0) FROM pago WHERE fecha < ?" + filtro};
+                "SELECT COALESCE(SUM(CASE WHEN monto::text ~ " + NUM + " THEN trim(monto::text)::numeric ELSE 0 END), 0) FROM pago WHERE fecha < ?" + filtro,
+                "SELECT COALESCE(SUM(vp.monto), 0) FROM venta_cobro_medio vp JOIN venta v ON v.codventa::text = vp.codventa "
+                + "WHERE v.estado = 'Contado' AND v.fecha < ?" + filtro.replace("cuenta_id", "vp.cuenta_id")};
+            MediosCobro.asegurarEsquema();
             for (String sql : sqls) {
                 PreparedStatement ps = cn.prepareStatement(sql);
                 ps.setDate(1, new java.sql.Date(fecha.getTime()));

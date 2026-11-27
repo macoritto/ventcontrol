@@ -35,6 +35,8 @@ public class vuelto extends JDialog {
     String medio = TurnoCaja.EFECTIVO;
     /** Cuenta bancaria donde entró el dinero (solo si el medio no es efectivo). */
     Integer cuentaId = null;
+    /** Si se dividió el cobro en varios medios: las partes (y medio = Mixto); si no, null. */
+    java.util.List<MediosCobro.Parte> partes = null;
     long recibido = 0, cambio = 0;
 
     private final long total;
@@ -107,6 +109,19 @@ public class vuelto extends JDialog {
             selector.setAlignmentX(0f);
             selector.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
             cuerpo.add(selector);
+            cuerpo.add(Box.createVerticalStrut(6));
+            JButton dividir = new JButton("Dividir en varios medios (F5)  ·  ej. efectivo + transferencia");
+            EstiloUI.botonSecundario(dividir);
+            dividir.setFocusable(false);
+            dividir.setAlignmentX(0f);
+            dividir.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+            dividir.setPreferredSize(new Dimension(300, 36));
+            dividir.addActionListener(new java.awt.event.ActionListener() {
+                public void actionPerformed(java.awt.event.ActionEvent e) {
+                    dividir();
+                }
+            });
+            cuerpo.add(dividir);
         }
         cuerpo.add(Box.createVerticalStrut(14));
 
@@ -218,6 +233,12 @@ public class vuelto extends JDialog {
                     }
                 });
             }
+            im.put(KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_F5, 0), "dividir");
+            getRootPane().getActionMap().put("dividir", new AbstractAction() {
+                public void actionPerformed(java.awt.event.ActionEvent e) {
+                    dividir();
+                }
+            });
         }
 
         // al abrir: el monto recibido es el total (Enter cobra justo) y queda seleccionado para reescribirlo
@@ -314,7 +335,23 @@ public class vuelto extends JDialog {
         comboCuenta.requestFocusInWindow();
     }
 
+    /** Reparte el total entre varios medios (ej. efectivo y transferencia) en una ventana aparte. */
+    private void dividir() {
+        java.util.List<MediosCobro.Parte> p = CobroMixto.pedir(this, total, "Cobrar venta", "Reparta el total entre varios medios de pago");
+        if (p == null) {
+            return;
+        }
+        partes = p;
+        medio = MediosCobro.MIXTO;
+        cuentaId = null;
+        recibido = total;
+        cambio = 0;
+        band1 = 1;
+        dispose();
+    }
+
     private void confirmar() {
+        partes = null;
         medio = pedirMedio ? selector.medio() : TurnoCaja.EFECTIVO;
         cuentaId = null;
         if (TurnoCaja.EFECTIVO.equals(medio)) {

@@ -758,6 +758,7 @@ public class ventas extends JDialog {
                             sql2 ="DELETE FROM detventa where venta_codventa='"+cod+"'";
                             PreparedStatement stdet = cn.prepareStatement(sql2);
                             stdet.executeUpdate();
+                            MediosCobro.borrar(cn, String.valueOf(cod));
                             sql ="DELETE FROM venta where codventa='"+cod+"'";                                                                 
                             PreparedStatement st = cn.prepareStatement(sql);         
                             System.out.print(sql);

@@ -90,6 +90,7 @@ public class updateventa extends JDialog implements KeyListener{
 //        totaliva.setText("0");
         stockjeje.setText(codigo);
         cargarventa(codigo, codigo1);
+        configurarRuc();
         btnprinter.setEnabled(false);
         bloquear();
         buscartxt.setDocument(new solomayusculas());
@@ -311,6 +312,7 @@ public class updateventa extends JDialog implements KeyListener{
         buscartxt.setEnabled(false);
         combovendedor.setEnabled(false);
         tipoprecio.setEnabled(false);
+        codprov.setEditable(false);
     }
 
 void desbloquear(){
@@ -331,6 +333,7 @@ void desbloquear(){
         tipoprecio.setEnabled(true);
         tablaprodu.setEnabled(true);
         nuevo1.setVisible(false);
+        codprov.setEditable(true);
     }
 
 void btnguardar(){
@@ -487,6 +490,8 @@ void btnguardar(){
                                                         }
                                               }
                                               }catch(SQLException ex){            
+                                                  ex.printStackTrace();
+                                                  JOptionPane.showMessageDialog(null, "No se pudo guardar el detalle de la venta: " + ex.getMessage());
                                               }
                                       }
                                       System.out.print("    Cantidad de rows en el array Auxiliar     ");
@@ -531,6 +536,8 @@ void btnguardar(){
                             }
                             cn.close();
                             }catch(SQLException ex){            
+                                ex.printStackTrace();
+                                JOptionPane.showMessageDialog(null, "No se pudo modificar la venta: " + ex.getMessage());
                             }
                             System.out.print("PUTO");
                             String [] titulos ={"Cod","Fecha","CodCli","Cliente", "Descripcion","Usuario", "Total"};
@@ -622,7 +629,8 @@ void btnguardar(){
                 ResultSet rs = st.executeQuery(sql);
                 System.out.print(sql);
                 while(rs.next()){
-                    codprov.setText(rs.getString("ruc"));
+                    codprov.setText(rs.getString("ruc") == null ? "" : rs.getString("ruc").trim());
+                    rucActual = codprov.getText();
                     nombreprov.setText(rs.getString("nombre")+rs.getString("apellido"));
                     codigocliente=Integer.parseInt(rs.getString("id"));
                     //model.addRow(registros);                                                                 
@@ -1024,6 +1032,61 @@ void cargardescrip(String valor){
         
     }
 
+    // ---- RUC editable al modificar: Enter busca al cliente (o lo trae del padron de la DNIT y lo registra) ----
+    private String rucActual = "";
+    private boolean buscandoRuc = false;
+
+    private void configurarRuc() {
+        codprov.setToolTipText("Presione Modificar, escriba el RUC del cliente y presione Enter para buscarlo");
+        codprov.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                buscarClientePorRuc(true);
+            }
+        });
+        codprov.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusLost(java.awt.event.FocusEvent e) {
+                if (!e.isTemporary() && codprov.isEditable()) {
+                    buscarClientePorRuc(false);
+                }
+            }
+        });
+    }
+
+    private void buscarClientePorRuc(boolean desdeEnter) {
+        if (buscandoRuc || !codprov.isEditable()) {
+            return;
+        }
+        String t = codprov.getText().trim();
+        if (t.equals(rucActual)) {
+            if (desdeEnter) {
+                buscartxt.requestFocus();
+            }
+            return;
+        }
+        if (t.length() == 0) {
+            codprov.setText(rucActual);
+            return;
+        }
+        buscandoRuc = true;
+        try {
+            ClienteRuc.Cliente c = ClienteRuc.resolver(this, t);
+            if (c == null) {
+                codprov.setText(rucActual);
+                if (desdeEnter) {
+                    codprov.selectAll();
+                    codprov.requestFocus();
+                }
+                return;
+            }
+            cargarprov(c.id);
+            if (desdeEnter) {
+                buscartxt.requestFocus();
+            }
+        } finally {
+            buscandoRuc = false;
+        }
+    }
+
 void cargarprov(String valor){
         String [] titulos ={"Cod","Nombre","Ruc","Telefono", "Direccion"};
         String [] registros = new String[6];
@@ -1042,7 +1105,9 @@ void cargarprov(String valor){
                     registros[2] = rs.getString("ci");
                     registros[3] = rs.getString("direccion");        
                     registros[4] = rs.getString("ruc");  
-                    codprov.setText(rs.getString("ruc"));
+                    codprov.setText(rs.getString("ruc") == null ? "" : rs.getString("ruc").trim());
+                    rucActual = codprov.getText();
+                    codigocliente = Integer.parseInt(rs.getString("id"));
                     nombreprov.setText(rs.getString("nombre")+(" ")+rs.getString("apellido"));
                     //ruc.setText(rs.getString("ruc"));
                     //telefono.setText(rs.getString("telefono"));        
@@ -2593,7 +2658,7 @@ void btnagregar(){
                     try{                                                              
                             conectar cc = new conectar();
                             Connection cn = cc.conexion();   
-                            String sql ="UPDATE venta SET fecha='"+calendar.getDate().toString()+"', total='"+totalaux1.toString()+"', estado='"+estadoaux+"' ,fecha1='"+calendar.getDate().toString()+"',porc_ven='"+deudaaux+"' , resto='0',  descripcion='"+factura1.getText()+"', usuario_id='"+usuarioactu+"',   cliente_id='"+stockjeje.getText()+"', vendedor_id='1', descripcion='"+factura1.getText()+"' where codventa='"+codcompra.getText()+"'";
+                            String sql ="UPDATE venta SET fecha='"+calendar.getDate().toString()+"', total='"+totalaux1.toString()+"', estado='"+estadoaux+"' ,fecha1='"+calendar.getDate().toString()+"',porc_ven='"+deudaaux+"' , resto='0',  descripcion='"+factura1.getText()+"', usuario_id='"+usuarioactu+"',   cliente_id='"+stockjeje.getText()+"', vendedor_id='1' where codventa='"+codcompra.getText()+"'";
                             PreparedStatement st = cn.prepareStatement(sql);                             
                             System.out.print(sql);
                             System.out.print(st);     
@@ -2716,6 +2781,8 @@ void btnagregar(){
                                                         }
                                               }
                                               }catch(SQLException ex){            
+                                                  ex.printStackTrace();
+                                                  JOptionPane.showMessageDialog(null, "No se pudo guardar el detalle de la venta: " + ex.getMessage());
                                               }
                                       }
                                       System.out.print("    Cantidad de rows en el array Auxiliar     ");
@@ -2760,6 +2827,8 @@ void btnagregar(){
                             }
                             cn.close();
                             }catch(SQLException ex){            
+                                ex.printStackTrace();
+                                JOptionPane.showMessageDialog(null, "No se pudo modificar la venta: " + ex.getMessage());
                             }
                             System.out.print("PUTO");
                             String [] titulos ={"Cod","Fecha","CodCli","Cliente", "Descripcion","Usuario", "Total"};

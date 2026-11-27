@@ -94,6 +94,9 @@ public class menu extends javax.swing.JFrame {
         agregarMenuPromociones();
         agregarMenuSucursales();
         agregarAlertas();
+        agregarPedidosWeb();
+        agregarTaller();
+        agregarNavLateral();
         EstiloMenu.separarItems(menusys);
         refrescarEmpresa();
         aplicarPermisos();
@@ -1131,6 +1134,197 @@ public class menu extends javax.swing.JFrame {
         relayoutDashboard();
     }
 
+    private PedidosWebBoton botonPedidosWeb;
+
+    /**
+     * Botón fijo "Pedidos web" (con el contador de pedidos nuevos), entradas del menú Sistema y revisión automática de la tienda
+     * online: cuando llega un pedido pagado se abre la ventana de aviso con los datos para enviarlo.
+     */
+    private void agregarPedidosWeb() {
+        if (!(Sesion.esAdmin() || Sesion.puede("pedidos_web.ver") || Sesion.puede("pedidos_web.configurar"))) {
+            return;
+        }
+        final boolean gestiona = Sesion.esAdmin() || Sesion.puede("pedidos_web.ver");
+        botonPedidosWeb = new PedidosWebBoton();
+        final Runnable refrescar = new Runnable() {
+            public void run() {
+                botonPedidosWeb.actualizar(PedidosWeb.sinAtender());
+                PedidosWebDialog.refrescarSiAbierto();
+            }
+        };
+        final Runnable abrirGestor = new Runnable() {
+            public void run() {
+                PedidosWebDialog.mostrar(menu.this, refrescar);
+            }
+        };
+        java.awt.Container raiz = getContentPane();
+        if (gestiona) {
+            botonPedidosWeb.addActionListener(new java.awt.event.ActionListener() {
+                public void actionPerformed(java.awt.event.ActionEvent evt) {
+                    abrirGestor.run();
+                }
+            });
+            raiz.add(botonPedidosWeb);
+            raiz.setComponentZOrder(botonPedidosWeb, 0); // por encima del encabezado
+            javax.swing.JMenuItem ver = new javax.swing.JMenuItem("Pedidos web");
+            EstiloMenu.item(ver);
+            ver.addActionListener(new java.awt.event.ActionListener() {
+                public void actionPerformed(java.awt.event.ActionEvent evt) {
+                    abrirGestor.run();
+                }
+            });
+            int pos = jMenu1.getPopupMenu().getComponentIndex(jMenuItem34);
+            pos = pos >= 0 ? pos + 1 : jMenu1.getItemCount();
+            jMenu1.insert(ver, Math.min(pos, jMenu1.getItemCount()));
+        }
+        if (Sesion.esAdmin() || Sesion.puede("pedidos_web.configurar")) {
+            javax.swing.JMenuItem cfg = new javax.swing.JMenuItem("Configurar tienda online");
+            EstiloMenu.item(cfg);
+            cfg.addActionListener(new java.awt.event.ActionListener() {
+                public void actionPerformed(java.awt.event.ActionEvent evt) {
+                    PedidosWebConfig.mostrar(menu.this);
+                    refrescar.run();
+                }
+            });
+            jMenu1.insert(cfg, jMenu1.getItemCount());
+        }
+        if (!gestiona) {
+            return;
+        }
+        PedidosWeb.iniciarProgramador(refrescar, new PedidosWeb.AlNuevos() {
+            public void nuevos(java.util.List<PedidosWeb.Pedido> pedidos) {
+                if (isShowing()) {
+                    PedidoAlertaDialog.mostrar(menu.this, pedidos, abrirGestor);
+                }
+            }
+        });
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowClosed(java.awt.event.WindowEvent evt) {
+                PedidosWeb.detener();
+            }
+        });
+        relayoutDashboard();
+    }
+
+    private NavLateral navLateral;
+    private javax.swing.JScrollPane navScroll;
+
+    /**
+     * Barra lateral moderna: reemplaza los botones de colores por secciones con íconos lineales. Los botones viejos siguen
+     * existiendo (ocultos) y la barra los "pulsa", así cada opción hace exactamente lo mismo que antes y se mantienen los
+     * permisos. Taller se agrega como sección nueva.
+     */
+    private void agregarNavLateral() {
+        navLateral = new NavLateral();
+        navLateral.seccion("Ventas");
+        navItem("Ventas", NavLateral.VENTAS, "ventas.realizar", jButton5);
+        navItem("Presupuestos", NavLateral.PRESUPUESTOS, "presupuestos.crear", jButton1);
+        navItem("Clientes", NavLateral.CLIENTES, "clientes.ver", jButton3);
+        navLateral.seccion("Inventario");
+        navItem("Productos", NavLateral.PRODUCTOS, "productos.ver", jButton4);
+        navItem("Proveedores", NavLateral.PROVEEDORES, "proveedores.ver", jButton2);
+        navItem("Compras", NavLateral.COMPRAS, "compras.realizar", jButton6);
+        navLateral.seccion("Taller y gomería");
+        navLateral.item("Órdenes de trabajo", NavLateral.ORDEN, permiso("taller.ordenes"), new Runnable() {
+            public void run() {
+                OrdenesTrabajoDialog.mostrar(menu.this);
+            }
+        });
+        navLateral.item("Empleados", NavLateral.EMPLEADOS, permiso("taller.empleados"), new Runnable() {
+            public void run() {
+                EmpleadosDialog.mostrar(menu.this);
+            }
+        });
+        navLateral.item("Comisiones", NavLateral.COMISION, new NavLateral.Condicion() {
+            public boolean visible() {
+                return OrdenesDb.comisionesActivas() && (Sesion.esAdmin() || Sesion.puede("taller.ver_comisiones"));
+            }
+        }, new Runnable() {
+            public void run() {
+                ComisionesDialog.mostrar(menu.this);
+            }
+        });
+        navLateral.seccion("Finanzas");
+        navItem("Arqueo de caja", NavLateral.CAJA, "caja.arqueo", jButton8);
+        navItem("Extractos", NavLateral.EXTRACTOS, "cuentas_cobrar.ver", jButton9);
+        navItem("Banco", NavLateral.BANCO, "banco.ver", jButton10);
+        navLateral.refrescar();
+
+        for (javax.swing.JButton viejo : new javax.swing.JButton[]{jButton1, jButton2, jButton3, jButton4, jButton5, jButton6, jButton8, jButton9, jButton10}) {
+            viejo.setVisible(false);
+        }
+        navScroll = new javax.swing.JScrollPane(navLateral, javax.swing.JScrollPane.VERTICAL_SCROLLBAR_NEVER,
+                javax.swing.JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        navScroll.setBorder(null);
+        navScroll.setOpaque(false);
+        navScroll.getViewport().setOpaque(false);
+        navScroll.getVerticalScrollBar().setUnitIncrement(28);
+        java.awt.Container raiz = getContentPane();
+        raiz.add(navScroll);
+        raiz.setComponentZOrder(navScroll, 0);
+        relayoutDashboard();
+    }
+
+    private NavLateral.Condicion permiso(final String codigo) {
+        return new NavLateral.Condicion() {
+            public boolean visible() {
+                return Sesion.esAdmin() || Sesion.puede(codigo);
+            }
+        };
+    }
+
+    private void navItem(String texto, int icono, String codigoPermiso, final javax.swing.JButton boton) {
+        navLateral.item(texto, icono, permiso(codigoPermiso), new Runnable() {
+            public void run() {
+                boton.setEnabled(true);
+                boton.doClick(0);
+            }
+        });
+    }
+
+    /** Menú «Taller»: órdenes de trabajo (taller y gomería), empleados y comisiones. */
+    private void agregarTaller() {
+        final boolean ordenes = Sesion.esAdmin() || Sesion.puede("taller.ordenes");
+        final boolean empleados = Sesion.esAdmin() || Sesion.puede("taller.empleados");
+        final boolean comisiones = OrdenesDb.comisionesActivas() && (Sesion.esAdmin() || Sesion.puede("taller.ver_comisiones"));
+        if (!(ordenes || empleados || comisiones)) {
+            return;
+        }
+        javax.swing.JMenu taller = new javax.swing.JMenu("Taller    ");
+        EstiloMenu.menu(taller, true);
+        if (ordenes) {
+            javax.swing.JMenuItem ot = new javax.swing.JMenuItem("Órdenes de trabajo");
+            EstiloMenu.item(ot);
+            ot.addActionListener(new java.awt.event.ActionListener() {
+                public void actionPerformed(java.awt.event.ActionEvent evt) {
+                    OrdenesTrabajoDialog.mostrar(menu.this);
+                }
+            });
+            taller.add(ot);
+        }
+        if (empleados) {
+            javax.swing.JMenuItem emp = new javax.swing.JMenuItem("Empleados del taller");
+            EstiloMenu.item(emp);
+            emp.addActionListener(new java.awt.event.ActionListener() {
+                public void actionPerformed(java.awt.event.ActionEvent evt) {
+                    EmpleadosDialog.mostrar(menu.this);
+                }
+            });
+            taller.add(emp);
+        }
+        if (comisiones) {
+            javax.swing.JMenuItem com = new javax.swing.JMenuItem("Comisiones");
+            EstiloMenu.item(com);
+            com.addActionListener(new java.awt.event.ActionListener() {
+                public void actionPerformed(java.awt.event.ActionEvent evt) {
+                    ComisionesDialog.mostrar(menu.this);
+                }
+            });
+            taller.add(com);
+        }
+        menusys.add(taller);
+    }
+
     private void agregarMenuSucursales() {
         if (!Sucursales.maneja()) {
             return;
@@ -1614,11 +1808,15 @@ public class menu extends javax.swing.JFrame {
 
         // Tarjeta de usuario abajo en el sidebar: avatar + nombre + rol + "Cerrar sesión".
         int cardX = 16, cardW = sidebarW - 32, cardH = 108;
-        int cardY = Math.max(NAV_TOP + 9 * (NAV_H + NAV_GAP), h - cardH - 16);
+        int cardY = Math.max(NAV_TOP + 160, h - cardH - 16);
         userCard.setBounds(cardX, cardY, cardW, cardH);
         nom.setBounds(cardX + 68, cardY + 14, cardW - 80, 22);
         usu.setBounds(cardX + 68, cardY + 36, cardW - 80, 18);
         jButton7.setBounds(cardX + 12, cardY + cardH - 12 - 34, cardW - 24, 34);
+
+        if (navScroll != null) {
+            navScroll.setBounds(8, NAV_TOP, sidebarW - 16, Math.max(0, cardY - NAV_TOP - 8));
+        }
 
         // Encabezado del contenido.
         int headerH = 76;
@@ -1632,6 +1830,9 @@ public class menu extends javax.swing.JFrame {
         btnActualizar.setBounds(rightEdge - 200 - 16 - 104, 22, 104, 32);
         if (campana != null) {
             campana.setBounds(rightEdge - 200 - 16 - 104 - 10 - 44, 18, 44, 40);
+        }
+        if (botonPedidosWeb != null) {
+            botonPedidosWeb.setBounds(rightEdge - 200 - 16 - 104 - 10 - 44 - 8 - 150, 21, 150, 34);
         }
 
         // Panel de estadísticas ocupa todo el contenido bajo el encabezado.

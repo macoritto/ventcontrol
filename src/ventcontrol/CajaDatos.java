@@ -248,7 +248,29 @@ final class CajaDatos {
                 if (medio.length() == 0) {
                     medio = TurnoCaja.EFECTIVO;
                 }
-                if (estado.equals("Contado")) {
+                if (estado.equals("Contado") && medio.equals(MediosCobro.MIXTO)) {
+                    // cobrada con varios medios: cada parte va a su medio
+                    List<MediosCobro.Parte> partes = MediosCobro.deVenta(cn, texto(rs.getString("codventa")));
+                    for (MediosCobro.Parte p : partes) {
+                        acumular(d.ventasPorMedio, p.medio, p.monto);
+                        if (p.medio.equals(TurnoCaja.EFECTIVO)) {
+                            d.ventasEfectivo += p.monto;
+                            d.nVentasEfectivo++;
+                        } else {
+                            d.ventasOtros += p.monto;
+                            d.nVentasOtros++;
+                            sumar(d.otrosPorMedio, p.medio, p.monto);
+                        }
+                    }
+                    if (partes.isEmpty()) {
+                        // sin partes guardadas (no debería pasar): se cuenta como efectivo para no perder el importe
+                        acumular(d.ventasPorMedio, TurnoCaja.EFECTIVO, m);
+                        d.ventasEfectivo += m;
+                        d.nVentasEfectivo++;
+                    } else {
+                        medio = MediosCobro.etiqueta(partes);
+                    }
+                } else if (estado.equals("Contado")) {
                     acumular(d.ventasPorMedio, medio, m);
                     if (medio.equals(TurnoCaja.EFECTIVO)) {
                         d.ventasEfectivo += m;

@@ -89,6 +89,7 @@ public class venta extends JDialog implements KeyListener{
     Integer banderacredito=0;
     /** Plan de cuotas elegido en la venta a crédito (1 = sin plan) y su período. */
     int cuotasPlan = 1, planCreadoId = 0;
+    int ordenTrabajoId = 0;   // orden de trabajo (taller / gomería) que se está cobrando en esta venta, 0 si ninguna
     String periodoPlan = CuotasDb.MENSUAL;
     String tipocliente;
     String totalletras, comboiva;
@@ -350,6 +351,8 @@ public class venta extends JDialog implements KeyListener{
 /** Medio con el que se cobró y cuenta bancaria donde entró (si no fue efectivo): lo eligen las ventanas de cobro (vuelto y vueltocredito). */
 private String medioCobro = TurnoCaja.EFECTIVO;
 private Integer cuentaCobro = null;
+/** Partes del cobro si se dividió en varios medios (null si fue un solo medio). */
+private java.util.List<MediosCobro.Parte> partesCobro = null;
 
 void guardar(){
     // toda venta queda ligada al turno de caja del usuario: si no tiene uno abierto, se le ofrece abrirlo
@@ -434,6 +437,13 @@ void guardar(){
                         band1=0;
                    }else{
                        band1=1;
+                   }
+                   if(band1==0 && saldostring.equals("Contado") && partesCobro != null && !partesCobro.isEmpty()){
+                       try{
+                           MediosCobro.guardar(cn, codcompra.getText(), partesCobro);
+                       }catch(SQLException exMix){
+                           JOptionPane.showMessageDialog(null, "La venta se guardó, pero no se pudo guardar el reparto del cobro entre medios:\n" + exMix.getMessage() + "\nAvise al administrador: la caja puede no cuadrar para esta venta.");
+                       }
                    }
                    st.close();
                    cn.close();
@@ -572,7 +582,11 @@ void guardar(){
                                 System.out.print(montopago);
                                 if(montopago>0){
                                     System.out.print("     entra acaaaa    2   ");                                    
-                                    sql5 ="INSERT INTO pago (fecha, retraso, monto, saldo, descripcion, idpago, usuario, caja,cliente, turno_id, medio_pago, cuenta_id) VALUES ('"+calendar.getDate()+ "','0','"+montopago+"','"+montosaldo+"','Pago entregado en el momento de la compra.','"+idpagoaux+"','"+usuarioactu+"','"+turnoActual.cajaId+"','"+stockjeje.getText()+"','"+turnoActual.id+"','"+medioElegido+"',"+cuentaSql+")";                                                        
+                                    java.util.List<MediosCobro.Parte> partesEntrega = partesCobro;
+                                    String medioPago1 = partesEntrega == null ? medioElegido : partesEntrega.get(0).medio;
+                                    String cuentaSql1 = partesEntrega == null ? cuentaSql : (partesEntrega.get(0).cuentaId == null ? "NULL" : "'" + partesEntrega.get(0).cuentaId + "'");
+                                    String monto1 = partesEntrega == null ? String.valueOf(montopago) : String.valueOf(partesEntrega.get(0).monto);
+                                    sql5 ="INSERT INTO pago (fecha, retraso, monto, saldo, descripcion, idpago, usuario, caja,cliente, turno_id, medio_pago, cuenta_id) VALUES ('"+calendar.getDate()+ "','0','"+monto1+"','"+montosaldo+"','Pago entregado en el momento de la compra.','"+idpagoaux+"','"+usuarioactu+"','"+turnoActual.cajaId+"','"+stockjeje.getText()+"','"+turnoActual.id+"','"+medioPago1+"',"+cuentaSql1+")";                                                        
                                     PreparedStatement st6= cn.prepareStatement(sql5);                             
                                     System.out.print(sql5);
                                     System.out.print(st6);
@@ -592,6 +606,18 @@ void guardar(){
                                         }
                                         st9.close();
                                     }                    
+                                    if(partesEntrega != null && partesEntrega.size() > 1){
+                                        // el resto de la entrega, cada medio como un cobro aparte (el primero ya se guardó arriba)
+                                        for(int pe = 1; pe < partesEntrega.size(); pe++){
+                                            MediosCobro.Parte parte = partesEntrega.get(pe);
+                                            autonumerarpago();
+                                            String cuentaSqlN = parte.cuentaId == null ? "NULL" : "'" + parte.cuentaId + "'";
+                                            String sqlN ="INSERT INTO pago (fecha, retraso, monto, saldo, descripcion, idpago, usuario, caja,cliente, turno_id, medio_pago, cuenta_id) VALUES ('"+calendar.getDate()+ "','0','"+parte.monto+"','"+montosaldo+"','Pago entregado en el momento de la compra.','"+idpagoaux+"','"+usuarioactu+"','"+turnoActual.cajaId+"','"+stockjeje.getText()+"','"+turnoActual.id+"','"+parte.medio+"',"+cuentaSqlN+")";
+                                            PreparedStatement stN = cn.prepareStatement(sqlN);
+                                            stN.executeUpdate();
+                                            stN.close();
+                                        }
+                                    }
                                     //p.cargar(valor);                          
                                     st6.close();  
                                 }
@@ -610,6 +636,14 @@ void guardar(){
                             JOptionPane.showMessageDialog(null, "La venta se guardó, pero no se pudo crear el plan de cuotas:\n" + exPlan.getMessage() + CuotasDb.ayuda());
                         }
                     }
+                    if(ordenTrabajoId > 0){
+                        try {
+                            OrdenesDb.marcarCobrada(ordenTrabajoId, codcompra.getText());
+                            ordenTrabajoId = 0;
+                        } catch (SQLException exOt) {
+                            JOptionPane.showMessageDialog(null, "La venta se guardó, pero no se pudo marcar la orden de trabajo como cobrada:\n" + exOt.getMessage());
+                        }
+                    }
                     JOptionPane.showMessageDialog(null, "Se creo exitosamente el registro.");
                     if(planCreadoId > 0 && JOptionPane.showConfirmDialog(null, "Se creó el plan de " + cuotasPlan + " cuotas.\n¿Desea imprimir el pagaré?",
                             "Plan de cuotas", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE) == JOptionPane.YES_OPTION){
@@ -618,6 +652,7 @@ void guardar(){
                     cuotasPlan = 1;
                     medioCobro = TurnoCaja.EFECTIVO;
                     cuentaCobro = null;
+                    partesCobro = null;
                     banderacredito=0;
                     tablaprodu.removeAll();
                     buscartxt2.requestFocus(); 
@@ -1261,6 +1296,58 @@ private static PrintService findPrintService(String printerName) {
             }
         }
         return null;
+    }
+
+    /**
+     * Cobro de una orden de trabajo: deja en la venta al cliente y todos los servicios y repuestos de la orden, listos para
+     * elegir el medio de pago y guardar. Al guardarse la venta, la orden queda COBRADA y se generan las comisiones.
+     */
+    void cargarDesdeOrden(OrdenesDb.Orden o) {
+        ordenTrabajoId = o.id;
+        cargarprov(String.valueOf(o.clienteId));
+        DecimalFormat f = new DecimalFormat("###,###");
+        for (OrdenesDb.Item it : o.items) {
+            Connection cnp = new conectar().conexion();
+            try {
+                PreparedStatement ps = cnp.prepareStatement("SELECT nomprodu, unidad_medida, costo, stock FROM producto WHERE codprodu::text=?");
+                ps.setString(1, it.codprodu);
+                ResultSet rsp = ps.executeQuery();
+                if (!rsp.next()) {
+                    JOptionPane.showMessageDialog(this, "El producto " + it.codprodu + " (" + it.descripcion + ") ya no existe: no se cargó en la venta.");
+                    continue;
+                }
+                cod = it.codprodu;
+                descrip = rsp.getString("nomprodu");
+                unidad = rsp.getString("unidad_medida");
+                try {
+                    idcosto = Integer.parseInt(rsp.getString("costo").trim());
+                } catch (Exception exc) {
+                    idcosto = 0;
+                }
+                precioauxiliar = idcosto;
+                preuni = String.valueOf(it.precio);
+                preciopro = (int) it.precio;
+                descrippro.setText(descrip);
+                String st = rsp.getString("stock");
+                stock.setText(st == null || st.trim().isEmpty() ? "0" : st.trim());
+                cant.setText(it.cantidad == Math.rint(it.cantidad) ? String.valueOf((long) it.cantidad) : String.valueOf(it.cantidad));
+                cant1.setText(f.format(it.precio));
+                monto.setText(f.format(it.subtotal()));
+                rsp.close();
+                ps.close();
+                btnagregar();
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this, "No se pudo cargar «" + it.descripcion + "» en la venta:\n" + ex.getMessage());
+            } finally {
+                try {
+                    cnp.close();
+                } catch (SQLException ignorada) {
+                    // nada
+                }
+            }
+        }
+        factura1.setText(("OT " + o.numero + " " + o.vehiculoTxt).trim().toUpperCase());
+        setTitle("Cobro de la orden de trabajo N.º " + o.numero);
     }
 
 void btnagregar(){
@@ -3397,7 +3484,7 @@ void btnagregar(){
             vueltocredito uc;
             uc = new vueltocredito(mimenu, true, aux);
             uc.setVisible(true);   
-            medioCobro = uc.medio; cuentaCobro = uc.cuentaId;
+            medioCobro = uc.medio; cuentaCobro = uc.cuentaId; partesCobro = uc.partes;
             if(uc.band1==1){  
                 montototal=uc.montototal;
                 montopago=uc.montopago;
@@ -3439,7 +3526,7 @@ void btnagregar(){
         }else{
             u = new vuelto(mimenu, true, aux, true);
             u.setVisible(true);   
-            medioCobro = u.medio; cuentaCobro = u.cuentaId;
+            medioCobro = u.medio; cuentaCobro = u.cuentaId; partesCobro = u.partes;
             if(u.band1==1){        
                 //guardar();
                 guardar();
@@ -3486,7 +3573,7 @@ void btnagregar(){
             vueltocredito uc;
             uc = new vueltocredito(mimenu, true, aux);
             uc.setVisible(true);   
-            medioCobro = uc.medio; cuentaCobro = uc.cuentaId;
+            medioCobro = uc.medio; cuentaCobro = uc.cuentaId; partesCobro = uc.partes;
             if(uc.band1==1){  
                 montototal=uc.montototal;
                 montopago=uc.montopago;
@@ -3557,7 +3644,7 @@ void btnagregar(){
         }else{
             u = new vuelto(mimenu, true, aux, true);
             u.setVisible(true);   
-            medioCobro = u.medio; cuentaCobro = u.cuentaId;
+            medioCobro = u.medio; cuentaCobro = u.cuentaId; partesCobro = u.partes;
             if(u.band1==1){        
                 //guardar();
                 guardar();
@@ -3827,7 +3914,7 @@ void btnagregar(){
             vueltocredito uc;
             uc = new vueltocredito(mimenu, true, aux);
             uc.setVisible(true);   
-            medioCobro = uc.medio; cuentaCobro = uc.cuentaId;
+            medioCobro = uc.medio; cuentaCobro = uc.cuentaId; partesCobro = uc.partes;
             if(uc.band1==1){  
                 montototal=uc.montototal;
                 montopago=uc.montopago;
@@ -3845,7 +3932,7 @@ void btnagregar(){
         }else{
             u = new vuelto(mimenu, true, aux, true);
             u.setVisible(true);   
-            medioCobro = u.medio; cuentaCobro = u.cuentaId;
+            medioCobro = u.medio; cuentaCobro = u.cuentaId; partesCobro = u.partes;
             if(u.band1==1){        
                 guardar();
             }
@@ -3888,7 +3975,7 @@ void btnagregar(){
             vueltocredito uc;
             uc = new vueltocredito(mimenu, true, aux);
             uc.setVisible(true);   
-            medioCobro = uc.medio; cuentaCobro = uc.cuentaId;
+            medioCobro = uc.medio; cuentaCobro = uc.cuentaId; partesCobro = uc.partes;
             if(uc.band1==1){  
                 montototal=uc.montototal;
                 montopago=uc.montopago;
@@ -3929,7 +4016,7 @@ void btnagregar(){
         }else{
             u = new vuelto(mimenu, true, aux, true);
             u.setVisible(true);   
-            medioCobro = u.medio; cuentaCobro = u.cuentaId;
+            medioCobro = u.medio; cuentaCobro = u.cuentaId; partesCobro = u.partes;
             if(u.band1==1){        
                 //guardar();
                 guardar();
@@ -4338,7 +4425,7 @@ void btnagregar(){
                 vueltocredito uc;
                 uc = new vueltocredito(mimenu, true, aux);
                 uc.setVisible(true);
-                medioCobro = uc.medio; cuentaCobro = uc.cuentaId;
+                medioCobro = uc.medio; cuentaCobro = uc.cuentaId; partesCobro = uc.partes;
                 if (uc.band1 == 1) {
                     montototal = uc.montototal;
                     montopago = uc.montopago;
@@ -4393,7 +4480,7 @@ void btnagregar(){
         } else {
             u = new vuelto(mimenu, true, aux, true);
             u.setVisible(true);
-            medioCobro = u.medio; cuentaCobro = u.cuentaId;
+            medioCobro = u.medio; cuentaCobro = u.cuentaId; partesCobro = u.partes;
             if (u.band1 == 1) {
                 //guardar();
                 guardar();

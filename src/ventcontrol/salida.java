@@ -501,6 +501,7 @@ public class salida extends JDialog {
                                 PreparedStatement st1 = cn.prepareStatement(sql2);
                                 st1.executeUpdate();
                             }                                
+                            MediosCobro.borrar(cn, String.valueOf(cod));
                             sql ="DELETE FROM venta where codventa='"+cod+"'";                                                                 
                             PreparedStatement st = cn.prepareStatement(sql);         
                             System.out.print(sql);

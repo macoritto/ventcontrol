@@ -57,20 +57,40 @@ final class ProductoPicker extends JDialog {
     private final java.util.List<Elegido> filas = new java.util.ArrayList<Elegido>();
     private Elegido resultado;
     private final Timer retardo;
+    /** Modo "varios": se van agregando productos a una lista hasta presionar Listo. */
+    private final boolean multiple;
+    private final java.util.List<Elegido> acumulados = new java.util.ArrayList<Elegido>();
+    private final java.util.Set<String> excluidos = new java.util.HashSet<String>();
 
     static Elegido elegir(Component padre, String titulo) {
-        ProductoPicker d = new ProductoPicker(UiCaja.ventana(padre), titulo);
+        ProductoPicker d = new ProductoPicker(UiCaja.ventana(padre), titulo, false, null);
         d.setVisible(true);
         return d.resultado;
     }
 
-    private ProductoPicker(Window dueno, String titulo) {
+    /**
+     * Elegir varios productos: se seleccionan una o más filas (Ctrl o Mayús), se presiona "Agregar" y se puede seguir buscando.
+     * Devuelve los productos agregados (lista vacía si se cancela). {@code excluir} son códigos que ya están en la lista.
+     */
+    static java.util.List<Elegido> elegirVarios(Component padre, String titulo, java.util.Collection<String> excluir) {
+        ProductoPicker d = new ProductoPicker(UiCaja.ventana(padre), titulo, true, excluir);
+        d.setVisible(true);
+        return d.acumulados;
+    }
+
+    private ProductoPicker(Window dueno, String titulo, boolean multiple, java.util.Collection<String> excluir) {
         super(dueno, titulo, ModalityType.APPLICATION_MODAL);
+        this.multiple = multiple;
+        if (excluir != null) {
+            excluidos.addAll(excluir);
+        }
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         getRootPane().putClientProperty(EstiloForm.OMITIR, Boolean.TRUE);
         getContentPane().setBackground(EstiloUI.FONDO);
         setLayout(new BorderLayout());
-        add(UiCaja.cabecera(titulo, "Escriba parte del nombre o el código y presione Enter para elegir"), BorderLayout.NORTH);
+        add(UiCaja.cabecera(titulo, multiple
+                ? "Marque uno o varios (Ctrl o Mayús), presione Agregar y siga buscando; al terminar, presione Listo"
+                : "Escriba parte del nombre o el código y presione Enter para elegir"), BorderLayout.NORTH);
 
         JPanel centro = new JPanel(new BorderLayout(0, 10));
         centro.setOpaque(false);
@@ -90,6 +110,9 @@ final class ProductoPicker extends JDialog {
         tabla.getColumnModel().getColumn(1).setPreferredWidth(360);
         tabla.getColumnModel().getColumn(2).setPreferredWidth(110);
         tabla.getColumnModel().getColumn(3).setPreferredWidth(70);
+        if (multiple) {
+            tabla.setSelectionMode(javax.swing.ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+        }
         centro.add(sp, BorderLayout.CENTER);
         add(centro, BorderLayout.CENTER);
 
@@ -106,10 +129,11 @@ final class ProductoPicker extends JDialog {
         cancelar.setPreferredSize(new Dimension(110, 40));
         cancelar.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
+                acumulados.clear();
                 dispose();
             }
         });
-        JButton ok = new JButton("Elegir");
+        JButton ok = new JButton(multiple ? "Agregar" : "Elegir");
         EstiloUI.botonAccion(ok);
         ok.setPreferredSize(new Dimension(120, 40));
         ok.addActionListener(new ActionListener() {
@@ -119,6 +143,20 @@ final class ProductoPicker extends JDialog {
         });
         botones.add(cancelar);
         botones.add(ok);
+        if (multiple) {
+            JButton listo = new JButton("Listo");
+            EstiloUI.botonAccion(listo);
+            listo.setPreferredSize(new Dimension(120, 40));
+            listo.addActionListener(new ActionListener() {
+                public void actionPerformed(ActionEvent e) {
+                    if (acumulados.isEmpty()) {
+                        agregarSeleccion();
+                    }
+                    dispose();
+                }
+            });
+            botones.add(listo);
+        }
         pie.add(botones, BorderLayout.EAST);
         add(pie, BorderLayout.SOUTH);
 
@@ -180,6 +218,7 @@ final class ProductoPicker extends JDialog {
         getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "cerrar");
         getRootPane().getActionMap().put("cerrar", new AbstractAction() {
             public void actionPerformed(ActionEvent e) {
+                acumulados.clear();
                 dispose();
             }
         });
@@ -252,7 +291,42 @@ final class ProductoPicker extends JDialog {
         }
     }
 
+    /** Modo varios: pasa las filas marcadas a la lista (sin repetir) y deja abierto el buscador. */
+    private void agregarSeleccion() {
+        int[] sel = tabla.getSelectedRows();
+        int nuevos = 0;
+        for (int r : sel) {
+            if (r < 0 || r >= filas.size()) {
+                continue;
+            }
+            Elegido e = filas.get(r);
+            boolean ya = excluidos.contains(e.cod);
+            for (Elegido a : acumulados) {
+                if (a.cod.equals(e.cod)) {
+                    ya = true;
+                }
+            }
+            if (!ya) {
+                acumulados.add(e);
+                nuevos++;
+            }
+        }
+        tabla.clearSelection();
+        if (sel.length == 0) {
+            estado.setText("Marque uno o más productos de la lista.");
+        } else {
+            estado.setText(acumulados.size() + " producto(s) en la lista" + (nuevos < sel.length ? " (los repetidos no se agregan)" : "")
+                    + ". Siga buscando o presione Listo.");
+        }
+        buscar.requestFocusInWindow();
+        buscar.selectAll();
+    }
+
     private void aceptar() {
+        if (multiple) {
+            agregarSeleccion();
+            return;
+        }
         int r = tabla.getSelectedRow();
         if (r < 0 || r >= filas.size()) {
             estado.setText("Seleccione un producto de la lista.");

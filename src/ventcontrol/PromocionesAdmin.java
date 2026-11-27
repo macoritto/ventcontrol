@@ -48,9 +48,11 @@ final class PromocionesAdmin extends JDialog {
     };
     private final JTable tabla = new JTable(modelo);
     private final List<Promociones.Promo> lista = new ArrayList<Promociones.Promo>();
+    /** Una entrada por fila de la tabla: las promociones de % con igual nombre, porcentaje y vigencia se muestran juntas. */
+    private final List<List<Promociones.Promo>> grupos = new ArrayList<List<Promociones.Promo>>();
     private final JLabel estado = new JLabel(" ");
     private final JButton btnEditar = new JButton("Modificar");
-    private final JButton btnActivar = new JButton("Desactivar");
+    private final JButton btnActivar = new JButton("Dar de baja");
     private final JButton btnEliminar = new JButton("Eliminar");
 
     static void mostrar(Component padre, String usuario) {
@@ -90,7 +92,9 @@ final class PromocionesAdmin extends JDialog {
             }
         });
         EstiloUI.botonSecundario(btnActivar);
-        btnActivar.setPreferredSize(new Dimension(130, 38));
+        btnActivar.setPreferredSize(new Dimension(140, 38));
+        btnActivar.setToolTipText("La promoción deja de aplicarse en ventas y en la web, pero queda guardada para reactivarla");
+        btnEliminar.setToolTipText("Borra la promoción definitivamente");
         btnActivar.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 alternar();
@@ -180,12 +184,30 @@ final class PromocionesAdmin extends JDialog {
     private void cargar() {
         modelo.setRowCount(0);
         lista.clear();
+        grupos.clear();
         SimpleDateFormat f = new SimpleDateFormat("dd/MM/yyyy");
         try {
-            lista.addAll(Promociones.todas());
+            for (Promociones.Promo p : Promociones.todas()) {
+                List<Promociones.Promo> destino = null;
+                if (Promociones.PORC.equals(p.tipo)) {
+                    for (List<Promociones.Promo> g : grupos) {
+                        if (mismoGrupo(g.get(0), p)) {
+                            destino = g;
+                            break;
+                        }
+                    }
+                }
+                if (destino == null) {
+                    destino = new ArrayList<Promociones.Promo>();
+                    grupos.add(destino);
+                    lista.add(p);
+                }
+                destino.add(p);
+            }
             Date hoy = new Date();
             int vigentes = 0;
-            for (Promociones.Promo p : lista) {
+            for (int fila = 0; fila < lista.size(); fila++) {
+                Promociones.Promo p = lista.get(fila);
                 String vig = p.desde == null && p.hasta == null ? "Sin límite"
                         : (p.desde == null ? "Hasta " + f.format(p.hasta)
                         : (p.hasta == null ? "Desde " + f.format(p.desde) : f.format(p.desde) + "  →  " + f.format(p.hasta)));
@@ -193,7 +215,7 @@ final class PromocionesAdmin extends JDialog {
                 if ("Vigente".equals(est)) {
                     vigentes++;
                 }
-                modelo.addRow(new Object[]{est, p.nombre, p.regla(), p.productos(), vig});
+                modelo.addRow(new Object[]{est, p.nombre, p.regla(), productos(grupos.get(fila)), vig});
             }
             estado.setForeground(EstiloUI.MUTED);
             estado.setText(lista.isEmpty() ? "Todavía no hay promociones: cree la primera con \"Nueva promoción\"."
@@ -205,9 +227,38 @@ final class PromocionesAdmin extends JDialog {
         botones();
     }
 
+    private static boolean mismoGrupo(Promociones.Promo a, Promociones.Promo b) {
+        return a.nombre.equals(b.nombre) && a.activa == b.activa && Math.abs(a.porcentaje - b.porcentaje) < 0.001
+                && (a.desde == null ? b.desde == null : b.desde != null && a.desde.getTime() == b.desde.getTime())
+                && (a.hasta == null ? b.hasta == null : b.hasta != null && a.hasta.getTime() == b.hasta.getTime());
+    }
+
+    /** Productos de la fila: uno solo por su nombre; varios, los primeros y cuántos más. */
+    private static String productos(List<Promociones.Promo> g) {
+        if (g.size() == 1) {
+            return g.get(0).productos();
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < g.size() && i < 3; i++) {
+            if (i > 0) {
+                sb.append(", ");
+            }
+            sb.append(g.get(i).productos());
+        }
+        if (g.size() > 3) {
+            sb.append(" y ").append(g.size() - 3).append(" más");
+        }
+        return g.size() + " productos: " + sb;
+    }
+
     private Promociones.Promo seleccionada() {
         int r = tabla.getSelectedRow();
         return r < 0 || r >= lista.size() ? null : lista.get(r);
+    }
+
+    private List<Promociones.Promo> grupoSeleccionado() {
+        int r = tabla.getSelectedRow();
+        return r < 0 || r >= grupos.size() ? null : grupos.get(r);
     }
 
     private void botones() {
@@ -215,23 +266,34 @@ final class PromocionesAdmin extends JDialog {
         btnEditar.setEnabled(p != null);
         btnEliminar.setEnabled(p != null);
         btnActivar.setEnabled(p != null);
-        btnActivar.setText(p != null && !p.activa ? "Activar" : "Desactivar");
+        btnActivar.setText(p != null && !p.activa ? "Reactivar" : "Dar de baja");
     }
 
     private void editar() {
-        Promociones.Promo p = seleccionada();
-        if (p != null && PromocionForm.mostrar(this, p, usuario)) {
+        List<Promociones.Promo> g = grupoSeleccionado();
+        if (g == null) {
+            return;
+        }
+        boolean cambio = g.size() > 1 ? PromocionForm.mostrarGrupo(this, g, usuario) : PromocionForm.mostrar(this, g.get(0), usuario);
+        if (cambio) {
             cargar();
         }
     }
 
     private void alternar() {
         Promociones.Promo p = seleccionada();
-        if (p == null) {
+        List<Promociones.Promo> g = grupoSeleccionado();
+        if (p == null || g == null) {
+            return;
+        }
+        if (p.activa && JOptionPane.showConfirmDialog(this, "¿Dar de baja la promoción \"" + p.nombre + "\"?\nDeja de aplicarse en ventas y en la web."
+                + " Puede reactivarla cuando quiera.", "Dar de baja", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE) != JOptionPane.YES_OPTION) {
             return;
         }
         try {
-            Promociones.activar(p.id, !p.activa);
+            for (Promociones.Promo x : g) {
+                Promociones.activar(x.id, !p.activa);
+            }
             cargar();
         } catch (Exception ex) {
             estado.setForeground(EstiloUI.ROJO);
@@ -241,15 +303,19 @@ final class PromocionesAdmin extends JDialog {
 
     private void eliminar() {
         Promociones.Promo p = seleccionada();
-        if (p == null) {
+        List<Promociones.Promo> g = grupoSeleccionado();
+        if (p == null || g == null) {
             return;
         }
-        if (JOptionPane.showConfirmDialog(this, "¿Eliminar la promoción \"" + p.nombre + "\"?\nLas ventas ya hechas no se modifican.",
+        if (JOptionPane.showConfirmDialog(this, "¿Eliminar la promoción \"" + p.nombre + "\""
+                + (g.size() > 1 ? " (" + g.size() + " productos)" : "") + "?\nLas ventas ya hechas no se modifican.",
                 "Eliminar promoción", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) != JOptionPane.YES_OPTION) {
             return;
         }
         try {
-            Promociones.eliminar(p.id);
+            for (Promociones.Promo x : g) {
+                Promociones.eliminar(x.id);
+            }
             cargar();
         } catch (Exception ex) {
             estado.setForeground(EstiloUI.ROJO);

@@ -51,6 +51,7 @@ public class Parametros {
     public static final String TIMBRADO_PUNTO = "timbrado.punto_expedicion";
     /** "SI" o "NO": si la empresa trabaja con varias sucursales (ver {@link Sucursales}). */
     public static final String SUCURSALES_MANEJA = Sucursales.CLAVE;
+    public static final String TALLER_COMISIONES = OrdenesDb.PARAM_COMISIONES;
     /** Clave de la fila que guarda la imagen del logo (columna imagen). */
     static final String LOGO = "empresa.logo";
 
@@ -100,6 +101,8 @@ public class Parametros {
         d(TIMBRADO_PUNTO, g, "Punto de expedición", "001");
         g = "Sucursales";
         d(SUCURSALES_MANEJA, g, "Manejar varias sucursales", "NO");
+        g = "Taller y gomería";
+        d(TALLER_COMISIONES, g, "Pagar comisiones por mano de obra", "NO");
     }
 
     private Parametros() {
